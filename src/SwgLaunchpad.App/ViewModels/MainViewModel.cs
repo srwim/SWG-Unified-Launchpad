@@ -32,6 +32,7 @@ public sealed class MainViewModel : ViewModelBase
         SaveBasePathCommand = new RelayCommand(async () => await SaveBasePathAsync());
         AddServerCommand = new RelayCommand(AddServer);
         CheckForUpdatesCommand = new RelayCommand(async () => await CheckForUpdatesAsync());
+        RestoreHiddenCommand = new RelayCommand(RestoreHidden); // button only visible when HasHiddenServers
     }
 
     public LauncherSettings Settings => _settings;
@@ -72,6 +73,7 @@ public sealed class MainViewModel : ViewModelBase
     public RelayCommand SaveBasePathCommand { get; }
     public RelayCommand AddServerCommand { get; }
     public RelayCommand CheckForUpdatesCommand { get; }
+    public RelayCommand RestoreHiddenCommand { get; }
 
     public string LauncherVersionLabel =>
         $"Launcher v{UpdateService.CurrentVersion()}  ·  r/swg community project";
@@ -103,6 +105,8 @@ public sealed class MainViewModel : ViewModelBase
 
             foreach (var entry in registry.Servers.Where(s => s.Status == "verified"))
             {
+                if (_settings.HiddenServerIds.Contains(entry.ServerId, StringComparer.OrdinalIgnoreCase))
+                    continue;
                 var vm = await TryLoadServerAsync(entry.ManifestUrl, isCustom: false, expectedId: entry.ServerId);
                 if (vm is null)
                 {
@@ -127,8 +131,11 @@ public sealed class MainViewModel : ViewModelBase
 
         RebuildEraFilters();
         ApplyFilter();
+        Raise(nameof(HiddenCount));
+        Raise(nameof(HasHiddenServers));
         StatusBar = $"{_allServers.Count} server(s)" +
                     (failed > 0 ? $" — {failed} unreachable" : "") +
+                    (HiddenCount > 0 ? $" — {HiddenCount} hidden" : "") +
                     DiskUsageSuffix();
         IsLoading = false;
     }
@@ -137,18 +144,45 @@ public sealed class MainViewModel : ViewModelBase
     {
         try
         {
-            var manifest = await _registryClient.GetManifestAsync(source);
+            // A local override (✎ edit) replaces the fetched manifest entirely —
+            // it also keeps the server usable offline and lets users fix stale data.
+            var manifest = expectedId is not null ? LoadOverride(expectedId) : null;
+            var hasOverride = manifest is not null;
+            manifest ??= await _registryClient.GetManifestAsync(source);
+            if (!hasOverride && LoadOverride(manifest.ServerId) is { } ov) { manifest = ov; hasOverride = true; }
+
             if (expectedId is not null && manifest.ServerId != expectedId) return null; // identity mismatch
             if (_allServers.Any(s => s.Manifest.ServerId == manifest.ServerId)) return null; // duplicate
             var vm = new ServerViewModel(manifest, source, isCustom, _paths, _installer,
-                _launchService, _newsService, _populationService);
+                _launchService, _newsService, _populationService, hasOverride);
             vm.RemoveRequested += RemoveCustomServer;
+            vm.EditRequested += EditServer;
+            vm.DeleteRequested += DeleteRegistryServer;
+            vm.MoveRequested += MoveServer;
             _allServers.Add(vm);
             return vm;
         }
         catch
         {
             return null;
+        }
+    }
+
+    private ServerManifest? LoadOverride(string serverId)
+    {
+        try
+        {
+            var file = _paths.OverrideFile(serverId);
+            if (!File.Exists(file)) return null;
+            var manifest = System.Text.Json.JsonSerializer.Deserialize<ServerManifest>(
+                File.ReadAllText(file), new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            if (manifest is null || manifest.ServerId != serverId) return null;
+            manifest.Validate();
+            return manifest;
+        }
+        catch
+        {
+            return null; // corrupt override — fall back to the fetched manifest
         }
     }
 
@@ -183,11 +217,111 @@ public sealed class MainViewModel : ViewModelBase
 
     private void RemoveCustomServer(ServerViewModel vm)
     {
+        if (MessageBox.Show($"Remove {vm.Name} from your list?\n\nInstalled files stay on disk.",
+                "Remove server", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
         _settings.CustomManifestSources.RemoveAll(s => string.Equals(s, vm.Source, StringComparison.OrdinalIgnoreCase));
         _settings.Save(_paths.SettingsFile);
         _allServers.Remove(vm);
         Servers.Remove(vm);
         StatusBar = $"Removed {vm.Name}. Installed files were kept ({vm.ServerDir}).";
+    }
+
+    /// <summary>Delete a registry-listed server: hide it locally (restorable), never touches disk.</summary>
+    private void DeleteRegistryServer(ServerViewModel vm)
+    {
+        if (MessageBox.Show($"Remove {vm.Name} from your list?\n\nInstalled files stay on disk, and you can bring " +
+                "the server back any time with \"Restore hidden\".",
+                "Remove server", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+        if (!_settings.HiddenServerIds.Contains(vm.Manifest.ServerId, StringComparer.OrdinalIgnoreCase))
+            _settings.HiddenServerIds.Add(vm.Manifest.ServerId);
+        _settings.Save(_paths.SettingsFile);
+        _allServers.Remove(vm);
+        Servers.Remove(vm);
+        Raise(nameof(HiddenCount));
+        Raise(nameof(HasHiddenServers));
+        StatusBar = $"Hid {vm.Name}. Use \"Restore hidden\" to bring hidden servers back.";
+    }
+
+    public int HiddenCount => _settings.HiddenServerIds.Count;
+    public bool HasHiddenServers => HiddenCount > 0;
+
+    private async void RestoreHidden()
+    {
+        _settings.HiddenServerIds.Clear();
+        _settings.Save(_paths.SettingsFile);
+        await LoadAsync();
+    }
+
+    /// <summary>Open the ✎ editor; saved edits become a local override, reset deletes it.</summary>
+    private async void EditServer(ServerViewModel vm)
+    {
+        var window = new EditServerWindow(vm.Manifest, vm.HasOverride)
+        {
+            Owner = System.Windows.Application.Current.MainWindow,
+        };
+        if (window.ShowDialog() != true) return;
+
+        try
+        {
+            if (window.ResetRequested)
+            {
+                File.Delete(_paths.OverrideFile(vm.Manifest.ServerId));
+                StatusBar = $"{vm.Name}: local edits removed — using the published manifest again.";
+            }
+            else if (window.EditedManifest is { } edited)
+            {
+                Directory.CreateDirectory(_paths.OverridesDir);
+                File.WriteAllText(_paths.OverrideFile(edited.ServerId),
+                    System.Text.Json.JsonSerializer.Serialize(edited,
+                        new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+                StatusBar = $"{edited.Name}: local edits saved. They apply only on this PC until the operator updates the registry.";
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusBar = "Could not save edits: " + ex.Message;
+            return;
+        }
+        await LoadAsync();
+    }
+
+    /// <summary>Manual reorder (▲▼). Seeds the saved order from the current view on first use.</summary>
+    private void MoveServer(ServerViewModel vm, int delta)
+    {
+        if (_settings.ServerOrder.Count == 0)
+            _settings.ServerOrder = _allServers
+                .OrderByDescending(s => s.IsInstalled).ThenBy(s => s.Name)
+                .Select(s => s.Manifest.ServerId).ToList();
+
+        // Make sure every current server is present (new arrivals go to the end).
+        foreach (var s in _allServers)
+            if (!_settings.ServerOrder.Contains(s.Manifest.ServerId, StringComparer.OrdinalIgnoreCase))
+                _settings.ServerOrder.Add(s.Manifest.ServerId);
+
+        // Swap with the neighbor in the *visible* (filtered) list so the button
+        // always does what it looks like it does, even with an era filter on.
+        var visible = Servers.ToList();
+        var i = visible.IndexOf(vm);
+        var j = i + delta;
+        if (i < 0 || j < 0 || j >= visible.Count) return;
+
+        var order = _settings.ServerOrder;
+        int a = order.FindIndex(id => id.Equals(vm.Manifest.ServerId, StringComparison.OrdinalIgnoreCase));
+        int b = order.FindIndex(id => id.Equals(visible[j].Manifest.ServerId, StringComparison.OrdinalIgnoreCase));
+        if (a < 0 || b < 0) return;
+        (order[a], order[b]) = (order[b], order[a]);
+
+        _settings.Save(_paths.SettingsFile);
+        ApplyFilter();
+    }
+
+    private int OrderIndex(ServerViewModel vm)
+    {
+        var i = _settings.ServerOrder.FindIndex(
+            id => id.Equals(vm.Manifest.ServerId, StringComparison.OrdinalIgnoreCase));
+        return i < 0 ? int.MaxValue : i;
     }
 
     private void RebuildEraFilters()
@@ -204,8 +338,11 @@ public sealed class MainViewModel : ViewModelBase
     private void ApplyFilter()
     {
         Servers.Clear();
-        foreach (var vm in _allServers.Where(s => SelectedEra == "All eras" || s.Era == SelectedEra)
-                                      .OrderByDescending(s => s.IsInstalled).ThenBy(s => s.Name))
+        var filtered = _allServers.Where(s => SelectedEra == "All eras" || s.Era == SelectedEra);
+        var sorted = _settings.ServerOrder.Count > 0
+            ? filtered.OrderBy(OrderIndex).ThenByDescending(s => s.IsInstalled).ThenBy(s => s.Name)
+            : filtered.OrderByDescending(s => s.IsInstalled).ThenBy(s => s.Name);
+        foreach (var vm in sorted)
             Servers.Add(vm);
     }
 

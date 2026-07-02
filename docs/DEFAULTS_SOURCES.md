@@ -4,9 +4,9 @@ The bundled manifests in `registry/manifests/` ship with as much real data as is
 
 ## Verified (with source)
 
-SWGEmu Finalizer: login host `login.swgemu.com:44453`:  stable for over a decade, documented across [SWGEmu's own forums](https://www.swgemu.com/forums/showthread.php?t=85484); port range 44450–44465 TCP/UDP per [SWG-Source docs](https://github.com/SWG-Source/swg-main/wiki/Enabling-External-Access-To-Your-Server). News feed is the standard vBulletin RSS endpoint.
+SWGEmu Finalizer: login host `login.swgemu.com:44453`:  stable for over a decade, documented across [SWGEmu's own forums](https://www.swgemu.com/forums/showthread.php?t=85484); port range 44450–44465 TCP/UDP per [SWG-Source docs](https://github.com/SWG-Source/swg-main/wiki/Enabling-External-Access-To-Your-Server). News feed is the standard vBulletin RSS endpoint. **Patch endpoint verified live 2026-07-01**: `https://launchpad2.net/SWGEmu/required2.txt` (format `required2`), files served from the same base URL.
 
-SWG Awakening: Discord (`discord.gg/QxQSXwY`), register URL, and open-source launcher ([CycloneAwakening/SWGAwakening](https://github.com/CycloneAwakening/SWGAwakening)) all from [their Play Now page](https://swgawakening.com/connect). News feed is the standard phpBB endpoint.
+SWG Awakening: Discord (`discord.gg/QxQSXwY`), register URL, and open-source launcher ([CycloneAwakening/SWGAwakening](https://github.com/CycloneAwakening/SWGAwakening)) all from [their Play Now page](https://swgawakening.com/connect). News feed is the standard phpBB endpoint. **Patch endpoint verified live 2026-07-01**: `http://patcher.swgawakening.com/launcher/live/manager/manifest.json` (format `roc`), layered over the SWGEmu base-client list from their launcher repo via `extraManifestUrls`; endpoints read from [their launcher source](https://github.com/SWG-Awakening/SWG-Awakening-Launcher).
 
 SWG Infinity: description facts (largest Pre-CU, 800+ weekly players, launcher downloads full client:  no discs needed), Discord, and register flow from [their Play Now page](https://www.swginfinity.com/play-now).
 

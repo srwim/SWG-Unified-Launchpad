@@ -41,15 +41,21 @@ public sealed class PatchService
             var fullPath = ResolveSafePath(serverDir, file.Path);
             var info = new FileInfo(fullPath);
 
-            if (!info.Exists || info.Length != file.Size)
+            if (!info.Exists)
+            {
+                needed.Add(file);
+                continue;
+            }
+            if (file.ExpectedHash.Length == 0) continue; // presence-only: it exists, done
+            if (info.Length != file.Size)
             {
                 needed.Add(file);
                 continue;
             }
             if (ignoreCache) cache.Invalidate(NormalizeRelative(file.Path));
 
-            var localSha = await cache.GetSha256Async(serverDir, NormalizeRelative(file.Path), ct);
-            if (!string.Equals(localSha, file.Sha256, StringComparison.OrdinalIgnoreCase))
+            var localHash = await cache.GetHashAsync(serverDir, NormalizeRelative(file.Path), file.Algo, ct);
+            if (!string.Equals(localHash, file.ExpectedHash, StringComparison.OrdinalIgnoreCase))
                 needed.Add(file);
         }
         return needed;
@@ -100,7 +106,7 @@ public sealed class PatchService
         var destPath = ResolveSafePath(serverDir, file.Path);
         Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
         var tmpPath = destPath + ".lp-tmp";
-        var url = baseUrl + Uri.EscapeDataString(file.Path).Replace("%2F", "/");
+        var url = file.Url.Length > 0 ? file.Url : baseUrl + Uri.EscapeDataString(file.Path).Replace("%2F", "/");
 
         Exception? last = null;
         for (int attempt = 0; attempt <= RetriesPerFile; attempt++)
@@ -117,15 +123,22 @@ public sealed class PatchService
                     await src.CopyToAsync(dst, ct);
                 }
 
-                var sha = await HashService.ComputeSha256Async(tmpPath, ct);
-                if (!string.Equals(sha, file.Sha256, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("Downloaded file failed hash verification.");
+                if (file.ExpectedHash.Length > 0)
+                {
+                    var hash = await HashService.ComputeAsync(tmpPath, file.Algo, ct);
+                    if (!string.Equals(hash, file.ExpectedHash, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("Downloaded file failed hash verification.");
 
-                // Atomic swap: replaces a hard link without writing through it.
-                File.Move(tmpPath, destPath, overwrite: true);
-
-                var info = new FileInfo(destPath);
-                cache.Record(NormalizeRelative(file.Path), info.Length, info.LastWriteTimeUtc, sha);
+                    // Atomic swap: replaces a hard link without writing through it.
+                    File.Move(tmpPath, destPath, overwrite: true);
+                    var final = new FileInfo(destPath);
+                    cache.Record(NormalizeRelative(file.Path), final.Length, final.LastWriteTimeUtc, hash, file.Algo);
+                }
+                else
+                {
+                    // Presence-only entry — no hash to verify or cache.
+                    File.Move(tmpPath, destPath, overwrite: true);
+                }
                 return;
             }
             catch (OperationCanceledException) { throw; }

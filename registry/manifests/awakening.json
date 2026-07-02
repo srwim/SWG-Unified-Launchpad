@@ -16,8 +16,12 @@
     "allowMultiInstance": true
   },
   "files": {
-    "baseUrl": "https://patch.swgawakening.com/files/",
-    "fileManifestUrl": "https://patch.swgawakening.com/files.json"
+    "format": "roc",
+    "baseUrl": "http://patcher.swgawakening.com/launcher/live/game_files/",
+    "fileManifestUrl": "http://patcher.swgawakening.com/launcher/live/manager/manifest.json",
+    "extraManifestUrls": [
+      "https://raw.githubusercontent.com/SWG-Awakening/SWG-Awakening-Launcher/master/json/required.json"
+    ]
   },
   "auth": {
     "mode": "none",

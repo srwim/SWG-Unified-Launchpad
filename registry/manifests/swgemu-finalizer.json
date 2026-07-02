@@ -16,8 +16,9 @@
     "allowMultiInstance": true
   },
   "files": {
-    "baseUrl": "https://launchpad.swgemu.com/files/",
-    "fileManifestUrl": "https://launchpad.swgemu.com/files.json"
+    "format": "required2",
+    "baseUrl": "https://launchpad2.net/SWGEmu/",
+    "fileManifestUrl": "https://launchpad2.net/SWGEmu/required2.txt"
   },
   "auth": {
     "mode": "none",

@@ -27,15 +27,23 @@ public sealed class ServerViewModel : ViewModelBase
     /// <summary>The manifest source (URL/path) — used to remove a custom server.</summary>
     public string Source { get; }
 
+    /// <summary>True when a local override (✎ edit) is in effect for this server.</summary>
+    public bool HasOverride { get; }
+
     public event Action<ServerViewModel>? RemoveRequested;
+    public event Action<ServerViewModel>? EditRequested;
+    public event Action<ServerViewModel>? DeleteRequested;
+    /// <summary>Move in the visible list: -1 = up, +1 = down.</summary>
+    public event Action<ServerViewModel, int>? MoveRequested;
 
     public ServerViewModel(ServerManifest manifest, string source, bool isCustom, LaunchpadPaths paths,
         ServerInstaller installer, LaunchService launchService,
-        NewsService newsService, PopulationService populationService)
+        NewsService newsService, PopulationService populationService, bool hasOverride = false)
     {
         Manifest = manifest;
         Source = source;
         IsCustom = isCustom;
+        HasOverride = hasOverride;
         _paths = paths;
         _installer = installer;
         _launchService = launchService;
@@ -50,6 +58,12 @@ public sealed class ServerViewModel : ViewModelBase
         SettingsCommand = new RelayCommand(OpenSettings, () => IsInstalled);
         OpenFolderCommand = new RelayCommand(OpenFolder, () => IsInstalled);
         RemoveCommand = new RelayCommand(() => RemoveRequested?.Invoke(this), () => IsCustom && !IsBusy);
+        EditCommand = new RelayCommand(() => EditRequested?.Invoke(this), () => !IsBusy);
+        DeleteCommand = new RelayCommand(
+            () => { if (IsCustom) RemoveRequested?.Invoke(this); else DeleteRequested?.Invoke(this); },
+            () => !IsBusy);
+        MoveUpCommand = new RelayCommand(() => MoveRequested?.Invoke(this, -1));
+        MoveDownCommand = new RelayCommand(() => MoveRequested?.Invoke(this, +1));
         WebsiteCommand = new RelayCommand(OpenWebsite, () => !string.IsNullOrWhiteSpace(Manifest.Website));
         DiscordCommand = new RelayCommand(() => OpenUrl(Manifest.Discord), () => !string.IsNullOrWhiteSpace(Manifest.Discord));
         AccountCommand = new RelayCommand(OpenAccount, () => RequiresLogin);
@@ -113,6 +127,8 @@ public sealed class ServerViewModel : ViewModelBase
             SettingsCommand.RaiseCanExecuteChanged();
             OpenFolderCommand.RaiseCanExecuteChanged();
             RemoveCommand.RaiseCanExecuteChanged();
+            EditCommand.RaiseCanExecuteChanged();
+            DeleteCommand.RaiseCanExecuteChanged();
         }
     }
 
@@ -123,6 +139,10 @@ public sealed class ServerViewModel : ViewModelBase
     public RelayCommand SettingsCommand { get; }
     public RelayCommand OpenFolderCommand { get; }
     public RelayCommand RemoveCommand { get; }
+    public RelayCommand EditCommand { get; }
+    public RelayCommand DeleteCommand { get; }
+    public RelayCommand MoveUpCommand { get; }
+    public RelayCommand MoveDownCommand { get; }
     public RelayCommand WebsiteCommand { get; }
     public RelayCommand DiscordCommand { get; }
     public RelayCommand AccountCommand { get; }
@@ -182,6 +202,11 @@ public sealed class ServerViewModel : ViewModelBase
         catch (OperationCanceledException)
         {
             Status = "Cancelled — partial files are re-verified on next update.";
+        }
+        catch (PatchDataUnavailableException)
+        {
+            Status = "No patch data published — the operator hasn't claimed this entry yet. " +
+                     "Click ✎ to point at a working patch manifest, or install via their website.";
         }
         catch (Exception ex)
         {

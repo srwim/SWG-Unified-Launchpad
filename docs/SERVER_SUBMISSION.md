@@ -71,6 +71,8 @@ python tools/generate_file_manifest.py "C:\path\to\your\patch\files" > files.jso
 
 Regenerate and re-upload `files.json` every time you patch. That's your entire release process; players get the update on next launch. Paths are relative, forward slashes, no `..`:  the launcher rejects manifests that try to write outside the install folder.
 
+Already running a patcher? You probably don't need to host anything new. Set `files.format` to reuse your existing file list as-is: `"required2"` for SWGEmu-Launchpad-style `required2.txt` (`path;size;MD5` lines), or `"roc"` for RoC/Awakening-family launcher manifests (`{"required":[{name,size,md5,url}]}`). If your launcher layers a base-client list under your server files (the common pattern), list those extra sources in `files.extraManifestUrls`:  the launcher unions them, with your primary manifest winning on collisions.
+
 ## 3. Submit to the registry
 
 Open a pull request (or message the r/swg mods) adding one entry to `registry.json`:

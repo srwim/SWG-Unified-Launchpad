@@ -116,16 +116,18 @@
                                             <TextBlock Text="edited" FontSize="11"
                                                        Foreground="#FF7FB8E8"/>
                                         </Border>
-                                        <TextBlock Text="{Binding PopulationText}" FontSize="12" Margin="10,1,0,0"
-                                                   VerticalAlignment="Center"
-                                                   Foreground="{StaticResource OnlineBrush}"/>
                                     </StackPanel>
 
                                     <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="18,4,0,2"
                                                Foreground="{StaticResource MutedBrush}"/>
                                     <TextBlock Text="{Binding NewsHeadline}" FontSize="12" Margin="18,0,0,2"
                                                Foreground="{StaticResource GoldDimBrush}" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding Status}" FontSize="12" Margin="18,2,0,0"/>
+                                    <StackPanel Orientation="Horizontal" Margin="18,2,0,0">
+                                        <TextBlock Text="{Binding Status}" FontSize="12" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding PopulationText}" FontSize="12" Margin="12,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource OnlineBrush}"/>
+                                    </StackPanel>
                                     <ProgressBar Value="{Binding Progress}" Maximum="100" Margin="18,8,0,2"
                                                  Style="{StaticResource LightsaberProgress}"
                                                  Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>

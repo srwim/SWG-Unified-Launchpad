@@ -82,6 +82,7 @@
                     <ComboBoxItem Content="launchpad"/>
                     <ComboBoxItem Content="required2"/>
                     <ComboBoxItem Content="roc"/>
+                    <ComboBoxItem Content="swglegends"/>
                 </ComboBox>
 
                 <TextBlock Grid.Row="11" Text="News feed URL"/>

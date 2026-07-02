@@ -8,9 +8,9 @@ SWGEmu Finalizer: login host `login.swgemu.com:44453`:  stable for over a decade
 
 SWG Awakening: Discord (`discord.gg/QxQSXwY`), register URL, and open-source launcher ([CycloneAwakening/SWGAwakening](https://github.com/CycloneAwakening/SWGAwakening)) all from [their Play Now page](https://swgawakening.com/connect). News feed is the standard phpBB endpoint. **Patch endpoint verified live 2026-07-01**: `http://patcher.swgawakening.com/launcher/live/manager/manifest.json` (format `roc`), layered over the SWGEmu base-client list from their launcher repo via `extraManifestUrls`; endpoints read from [their launcher source](https://github.com/SWG-Awakening/SWG-Awakening-Launcher).
 
-SWG Infinity: description facts (largest Pre-CU, 800+ weekly players, launcher downloads full client:  no discs needed), Discord, and register flow from [their Play Now page](https://www.swginfinity.com/play-now).
+SWG Legends: login `login.swglegends.com:44453`, client `SwgClient_r.exe`, patch manifest `https://patch.swglegends.com/manifest.php` (format `swglegends`; files from `download.php?file=<path>`, MD5), and population `https://backup.swglegends.com/server_status_test.php` (nested `stats.Omega.most_recent.population`). All extracted 2026-07-01 directly from the installed SWG Legends launcher (`SwgLegendsLauncher.exe` classes and `legends.cfg`) and verified live. Accounts are created on the website and entered at the in-game login screen, so `auth.mode` is `none`.
 
-SWG Legends: launcher signs in with forum credentials per [their wiki](https://swglegends.com/wiki/index.php?title=SWG_Legends_Launcher); register/getting-started and support URLs from swglegends.com.
+SWG Infinity: description facts (largest Pre-CU, 800+ weekly players, launcher downloads full client:  no discs needed), Discord, and register flow from [their Play Now page](https://www.swginfinity.com/play-now).
 
 Restoration III: project description and 1.0 details from press coverage; website swgr.org. Launcher-login model confirmed by their launcher UI.
 

@@ -52,6 +52,12 @@ public static class FileManifestFormats
     /// </summary>
     public const string Roc = "roc";
 
+    /// <summary>
+    /// SWG Legends launcher format: {"patches":{"&lt;key&gt;":{name,type:"file"|"folder",path,size,checksum(MD5)}}}.
+    /// Each file downloads individually from a download.php?file=&lt;path&gt; endpoint.
+    /// </summary>
+    public const string SwgLegends = "swglegends";
+
     public static bool IsKnown(string format) =>
-        format is Launchpad or Required2 or Roc;
+        format is Launchpad or Required2 or Roc or SwgLegends;
 }

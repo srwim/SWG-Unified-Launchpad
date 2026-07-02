@@ -54,6 +54,7 @@ public sealed class RegistryClient
         {
             FileManifestFormats.Required2 => ParseRequired2(text),
             FileManifestFormats.Roc => ParseRoc(text),
+            FileManifestFormats.SwgLegends => ParseSwgLegends(text, source),
             _ => throw new InvalidDataException($"Unknown file manifest format '{format}'."),
         };
         return ValidateFileManifest(fm);
@@ -103,6 +104,46 @@ public sealed class RegistryClient
             fm.Files.Add(new ManifestFile { Path = name, Size = size, Md5 = md5, Url = url });
         }
         return fm;
+    }
+
+    /// <summary>
+    /// SWG Legends launcher manifest: {"patches":{"&lt;key&gt;":{name,type,path,size,checksum}}}.
+    /// "folder" entries are directory markers (created on demand) and are skipped;
+    /// "file" entries carry an MD5 checksum and download individually from the
+    /// server's download.php endpoint, derived from the manifest URL.
+    /// </summary>
+    private static FileManifest ParseSwgLegends(string text, string source)
+    {
+        using var doc = JsonDocument.Parse(text);
+        if (!doc.RootElement.TryGetProperty("patches", out var patches) ||
+            patches.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException("swglegends manifest has no 'patches' object.");
+
+        var downloadBase = DeriveSwgLegendsDownloadBase(source);
+
+        var fm = new FileManifest();
+        foreach (var prop in patches.EnumerateObject())
+        {
+            var e = prop.Value;
+            var type = e.TryGetProperty("type", out var t) ? t.GetString() : "file";
+            if (!string.Equals(type, "file", StringComparison.OrdinalIgnoreCase)) continue; // folder marker
+            var path = e.TryGetProperty("path", out var p) ? p.GetString() ?? "" : "";
+            var md5 = e.TryGetProperty("checksum", out var c) ? c.GetString() ?? "" : "";
+            long size = e.TryGetProperty("size", out var s) && s.TryGetInt64(out var sv) ? sv : 0;
+            if (path.Length == 0 || md5.Length != 32) continue;
+            var relPath = path.Replace('\\', '/');
+            var url = downloadBase + Uri.EscapeDataString(relPath).Replace("%2F", "/");
+            fm.Files.Add(new ManifestFile { Path = relPath, Size = size, Md5 = md5, Url = url });
+        }
+        return fm;
+    }
+
+    /// <summary>Turns …/manifest.php into …/download.php?file= (the paired download endpoint).</summary>
+    private static string DeriveSwgLegendsDownloadBase(string manifestUrl)
+    {
+        var idx = manifestUrl.LastIndexOf('/');
+        var dir = idx >= 0 ? manifestUrl[..(idx + 1)] : manifestUrl;
+        return dir + "download.php?file=";
     }
 
     private static FileManifest ValidateFileManifest(FileManifest fm)

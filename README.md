@@ -24,7 +24,7 @@ Using Visual Studio 2026? Opening `src\SwgLaunchpad.sln` will detect `src\.vscon
 
 ## First run
 
-Point "Base SWG client" at a clean SWG 14.1 install and click "Use this folder" (one-time import; the launcher checks it actually contains .tre files), then install any server from the list. The registry source defaults to the r/swg GitHub URL:  change `LauncherSettings.DefaultRegistrySource` in Core (or the settings.json under `%LOCALAPPDATA%\SwgLaunchpad\state`) to point at your real registry before distributing.
+Point "Base SWG client" at a clean SWG 14.1 install and click "Use this folder" (one-time import; the launcher checks it actually contains .tre files), then install any server from the list. The registry source defaults to this repository's `registry/registry.json` on GitHub; players can point it elsewhere via the settings.json under `%LOCALAPPDATA%\SwgLaunchpad\state`.
 
 ## Repository layout
 

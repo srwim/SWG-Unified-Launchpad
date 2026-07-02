@@ -31,7 +31,7 @@ Create a `manifest.json` at a stable HTTPS URL you control (your patch server, y
 }
 ```
 
-Rules: `serverId` is permanent (lowercase letters, digits, hyphens):  it names your players' install folder, so pick it once. All URLs must be HTTPS. `era` should be one of `Pre-CU`, `CU`, `NGE`, `Hybrid`. Set `allowMultiInstance` to `false` if your rules forbid dual-boxing; the launcher will enforce it.
+Rules: `serverId` is permanent (lowercase letters, digits, hyphens):  it names your players' install folder, so pick it once. All URLs must be HTTPS. `era` should be `Pre-CU`, `CU`, or `NGE` (it drives the era filter; dual-galaxy servers can combine, e.g. `"Pre-CU / NGE"`). Set `allowMultiInstance` to `false` if your rules forbid dual-boxing; the launcher will enforce it.
 
 Accounts: if players log in at the in-game login screen (SWGEmu style), omit `auth` or use `"auth": { "mode": "none" }`. If your launcher collects credentials (Legends style), use:
 

@@ -16,13 +16,13 @@ Restoration III: project description and 1.0 details from press coverage; websit
 
 Server roster itself: the [community server list](https://swgemulator.fandom.com/wiki/Servers) (mirror of the subreddit wiki), which lists only AGPL-compliant projects.
 
-## Convention-based (flagged unverified in the manifest)
+## Convention-based (needs operator confirmation)
 
-Login hosts for all other servers follow the community convention `login.<domain>:44453`. Most SWGEmu-based servers use exactly this, but each needs operator confirmation:  the manifest descriptions say so.
+Login hosts for servers without a documented endpoint follow the community convention `login.<domain>:44453`. Most SWGEmu-based servers use exactly this, but each still needs operator confirmation via PR.
 
-## Operator-only (placeholders)
+## Operator-only (convention URLs, unconfirmed)
 
-Patch `baseUrl`/`fileManifestUrl` for every server: these point at `patch.example.invalid` until the operator publishes a file manifest (or a moderator generates one from the server's public launcher config:  most are AGPL/open-source, so the patch endpoints are usually in their launcher repos: Awakening, Stardust, EiF, Infinity, Reckoning, Sunrunner, AotC, and Flurry all link source from the server list).
+Patch `baseUrl`/`fileManifestUrl` follow each server's domain convention (`patch.<domain>/files/` + `files.json`) but are unconfirmed until the operator publishes a real file manifest — or a moderator generates one from the server's public launcher config (most are AGPL/open-source, so the patch endpoints are usually in their launcher repos: Awakening, Stardust, EiF, Infinity, Reckoning, Sunrunner, AotC, and Flurry all link source from the server list). Until then, Install fails cleanly with an unreachable-manifest error; browse, status, and news still work.
 
 ## Maintenance
 

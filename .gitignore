@@ -1,0 +1,30 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build outputs
+[Bb]in/
+[Oo]bj/
+publish/
+
+# .NET
+*.dll
+*.exe
+!src/publish.cmd
+
+# NuGet
+packages/
+*.nupkg
+project.lock.json
+project.assets.json
+
+# Rider / JetBrains
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Launcher user data (local installs, settings, credentials)
+# (nothing in the repo root; install root lives in %APPDATA%)

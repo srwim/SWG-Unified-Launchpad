@@ -1,0 +1,26 @@
+{
+  "manifestVersion": 1,
+  "serverId": "flurry",
+  "name": "SWG Flurry",
+  "description": "Pre-CU SWGEmu server named after the original live Flurry galaxy. Focused on a faithful Pre-CU recreation with an active community forum. Requires an original Star Wars Galaxies disc set.",
+  "era": "Pre-CU",
+  "website": "https://www.swgflurry.com",
+  "discord": "https://discord.gg/rK9TAPzMnU",
+  "login": {
+    "host": "login.swgflurry.com",
+    "port": 44453
+  },
+  "client": {
+    "executable": "SWGEmu.exe",
+    "arguments": "",
+    "allowMultiInstance": false
+  },
+  "files": {
+    "baseUrl": "https://patch.swgflurry.com/files/",
+    "fileManifestUrl": "https://patch.swgflurry.com/files.json"
+  },
+  "auth": {
+    "mode": "none",
+    "registerUrl": "https://www.swgflurry.com/forum/"
+  }
+}

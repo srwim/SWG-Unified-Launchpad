@@ -7,7 +7,7 @@ namespace SwgLaunchpad.Core;
 public sealed class LauncherSettings
 {
     public const string DefaultRegistrySource =
-        "https://raw.githubusercontent.com/r-swg/launchpad-registry/main/registry.json";
+        "https://raw.githubusercontent.com/srwim/SWG-Unified-Launchpad/main/registry/registry.json";
 
     [JsonPropertyName("registrySource")]
     public string RegistrySource { get; set; } = DefaultRegistrySource;

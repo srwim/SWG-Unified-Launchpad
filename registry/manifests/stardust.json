@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "serverId": "stardust",
   "name": "Stardust 2.1",
-  "description": "Pre-CU server built on the Stardust 2 codebase. [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
+  "description": "Heavily customized Pre-CU server set in 5 ABY, after the Battle of Endor. Features rebalanced combat, a redesigned UI, new professions, original heroic encounters, and 7 new explorable planets beyond the vanilla game.",
   "era": "Pre-CU",
   "website": "https://stardust-swg.com",
   "discord": "https://discord.gg/6YyEmcRt",
@@ -16,10 +16,11 @@
     "allowMultiInstance": true
   },
   "files": {
-    "baseUrl": "https://patch.example.invalid/stardust/files/",
-    "fileManifestUrl": "https://patch.example.invalid/stardust/files.json"
+    "baseUrl": "https://patch.stardust-swg.com/files/",
+    "fileManifestUrl": "https://patch.stardust-swg.com/files.json"
   },
   "auth": {
-    "mode": "none"
+    "mode": "none",
+    "registerUrl": "https://stardust-swg.com"
   }
 }

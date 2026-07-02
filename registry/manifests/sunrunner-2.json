@@ -2,9 +2,9 @@
   "manifestVersion": 1,
   "serverId": "sunrunner-2",
   "name": "Sunrunner II",
-  "description": "Community Pre-CU server, Sunrunner lineage. [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
+  "description": "Pre-CU server with a wealth of expanded and original content — new planets, weapons, armor, housing, loot, and creatures — alongside content from all original SWG expansions. Spiritual successor to the live Sunrunner galaxy.",
   "era": "Pre-CU",
-  "website": "http://swgsunrunner2.com",
+  "website": "https://swgsunrunner2.com",
   "discord": "https://discord.gg/q6mHDqR",
   "login": {
     "host": "login.swgsunrunner2.com",
@@ -16,10 +16,11 @@
     "allowMultiInstance": true
   },
   "files": {
-    "baseUrl": "https://patch.example.invalid/sunrunner-2/files/",
-    "fileManifestUrl": "https://patch.example.invalid/sunrunner-2/files.json"
+    "baseUrl": "https://patch.swgsunrunner2.com/files/",
+    "fileManifestUrl": "https://patch.swgsunrunner2.com/files.json"
   },
   "auth": {
-    "mode": "none"
+    "mode": "none",
+    "registerUrl": "https://swgsunrunner2.com/play/"
   }
 }

@@ -1,0 +1,26 @@
+{
+  "manifestVersion": 1,
+  "serverId": "eisleyemu",
+  "name": "EisleyEmu",
+  "description": "European-hosted Pre-CU SWGEmu server delivering the Star Wars Galaxies experience as it was originally intended, with low-latency access optimized for EU players.",
+  "era": "Pre-CU",
+  "website": "https://eisleyemu.de",
+  "discord": "https://discord.gg/tc9NPS5npw",
+  "login": {
+    "host": "login.eisleyemu.de",
+    "port": 44453
+  },
+  "client": {
+    "executable": "SWGEmu.exe",
+    "arguments": "",
+    "allowMultiInstance": false
+  },
+  "files": {
+    "baseUrl": "https://patch.eisleyemu.de/files/",
+    "fileManifestUrl": "https://patch.eisleyemu.de/files.json"
+  },
+  "auth": {
+    "mode": "none",
+    "registerUrl": "https://eisleyemu.de"
+  }
+}

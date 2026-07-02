@@ -2,8 +2,8 @@
   "manifestVersion": 1,
   "serverId": "restoration-3",
   "name": "SWG Restoration III",
-  "description": "CU/NGE hybrid imagining what SWG would look like if development had continued \u2014 version 1.0 with a secretive Jedi unlock system. Restoration (Live) galaxy. [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
-  "era": "Hybrid",
+  "description": "Fan-made CU revival imagining SWG's continued evolution post-NGE. Features the Combat Upgrade multi-profession system combined with all NGE expansions and planets, a secretive Jedi unlock path, and regularly published new content. 20,000+ Discord members.",
+  "era": "CU",
   "website": "https://swgr.org",
   "discord": "https://discord.gg/swgr",
   "login": {
@@ -16,8 +16,8 @@
     "allowMultiInstance": true
   },
   "files": {
-    "baseUrl": "https://patch.example.invalid/restoration-3/files/",
-    "fileManifestUrl": "https://patch.example.invalid/restoration-3/files.json"
+    "baseUrl": "https://patch.swgr.org/files/",
+    "fileManifestUrl": "https://patch.swgr.org/files.json"
   },
   "auth": {
     "mode": "launcher",

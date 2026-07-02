@@ -29,7 +29,7 @@ public sealed class MainViewModel : ViewModelBase
         _baseClientPath = Directory.Exists(_paths.BaseClientDir) ? _paths.BaseClientDir : (_settings.BaseClientSource ?? "");
         _registrySource = _settings.RegistrySource;
         RefreshCommand = new RelayCommand(async () => await LoadAsync(), () => !IsLoading);
-        SaveBasePathCommand = new RelayCommand(SaveBasePath);
+        SaveBasePathCommand = new RelayCommand(async () => await SaveBasePathAsync());
         AddServerCommand = new RelayCommand(AddServer);
         CheckForUpdatesCommand = new RelayCommand(async () => await CheckForUpdatesAsync());
     }
@@ -255,7 +255,7 @@ public sealed class MainViewModel : ViewModelBase
     /// Imports the user's clean SWG client as the shared base (one-time copy
     /// into {InstallRoot}\base so future hard links live on one volume).
     /// </summary>
-    private void SaveBasePath()
+    private async Task SaveBasePathAsync()
     {
         try
         {
@@ -273,14 +273,18 @@ public sealed class MainViewModel : ViewModelBase
             if (!string.Equals(src, dst, StringComparison.OrdinalIgnoreCase))
             {
                 StatusBar = "Importing base client (one-time copy)…";
-                foreach (var file in Directory.EnumerateFiles(src, "*", SearchOption.AllDirectories))
+                // Clients run to tens of GB — keep the UI alive during the copy.
+                await Task.Run(() =>
                 {
-                    var rel = Path.GetRelativePath(src, file);
-                    var dest = Path.Combine(dst, rel);
-                    if (File.Exists(dest)) continue;
-                    Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-                    File.Copy(file, dest);
-                }
+                    foreach (var file in Directory.EnumerateFiles(src, "*", SearchOption.AllDirectories))
+                    {
+                        var rel = Path.GetRelativePath(src, file);
+                        var dest = Path.Combine(dst, rel);
+                        if (File.Exists(dest)) continue;
+                        Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                        File.Copy(file, dest);
+                    }
+                });
             }
             _settings.BaseClientSource = src;
             _settings.Save(_paths.SettingsFile);

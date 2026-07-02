@@ -1,8 +1,8 @@
 {
   "manifestVersion": 1,
   "serverId": "swgemu-finalizer",
-  "name": "SWGEmu \u2014 Finalizer",
-  "description": "The original Star Wars Galaxies emulator project. Finalizer is the primary Pre-CU test server. Accounts are created on swgemu.com and entered at the in-game login screen. [Patch URLs pending operator claim via PR.]",
+  "name": "SWGEmu — Finalizer",
+  "description": "The official SWGEmu Pre-CU server and reference implementation of the open-source Core3 engine. All engine development is tested here first. Requires an original Star Wars Galaxies disc set (An Empire Divided, Total Experience, or Complete Online Adventures).",
   "era": "Pre-CU",
   "website": "https://www.swgemu.com",
   "discord": "https://discord.gg/JH3t7Qh",
@@ -16,8 +16,8 @@
     "allowMultiInstance": true
   },
   "files": {
-    "baseUrl": "https://patch.example.invalid/swgemu-finalizer/files/",
-    "fileManifestUrl": "https://patch.example.invalid/swgemu-finalizer/files.json"
+    "baseUrl": "https://launchpad.swgemu.com/files/",
+    "fileManifestUrl": "https://launchpad.swgemu.com/files.json"
   },
   "auth": {
     "mode": "none",

@@ -46,12 +46,33 @@ public sealed class ServerManifest
         RequireHttps(Files.FileManifestUrl, "files.fileManifestUrl");
         if (!Files.BaseUrl.EndsWith('/'))
             throw new InvalidDataException("files.baseUrl must end with '/'.");
+
+        // Optional URLs are opened via the shell or fetched — never allow
+        // anything but web URLs (a hostile manifest must not be able to point
+        // "Website" at a local executable).
+        RequireWebUrlIfPresent(Website, "website");
+        RequireWebUrlIfPresent(Discord, "discord");
+        RequireWebUrlIfPresent(BannerUrl, "bannerUrl");
+        RequireWebUrlIfPresent(NewsUrl, "newsUrl");
+        RequireWebUrlIfPresent(StatusUrl, "statusUrl");
+        RequireWebUrlIfPresent(Auth.RegisterUrl, "auth.registerUrl");
+        RequireWebUrlIfPresent(Auth.PasswordResetUrl, "auth.passwordResetUrl");
+        if (!string.IsNullOrWhiteSpace(Auth.LoginUrl))
+            RequireHttps(Auth.LoginUrl, "auth.loginUrl"); // credentials are POSTed here
     }
 
     private static void RequireHttps(string? url, string field)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
             throw new InvalidDataException($"{field} must be an absolute https:// URL.");
+    }
+
+    private static void RequireWebUrlIfPresent(string? url, string field)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+            throw new InvalidDataException($"{field} must be an http(s) URL when present.");
     }
 }
 

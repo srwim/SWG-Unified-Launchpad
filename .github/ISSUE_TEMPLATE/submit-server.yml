@@ -1,0 +1,50 @@
+name: Server submission
+description: List your SWG server in the Unified Launchpad registry
+title: "[Server] "
+labels: ["server-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before submitting, host your `manifest.json` and `files.json` per
+        [the submission guide](../blob/main/docs/SERVER_SUBMISSION.md), then check them:
+        `python tools/validate_manifest.py https://your-manifest-url`
+  - type: input
+    id: server-name
+    attributes:
+      label: Server name
+      placeholder: e.g. Sunrunner Home
+    validations:
+      required: true
+  - type: input
+    id: manifest-url
+    attributes:
+      label: Manifest URL
+      description: Stable HTTPS URL of your manifest.json
+      placeholder: https://patch.yourserver.org/manifest.json
+    validations:
+      required: true
+  - type: dropdown
+    id: era
+    attributes:
+      label: Era
+      options: ["Pre-CU", "CU", "NGE", "Mixed / multiple galaxies"]
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact
+      description: Discord handle or server Discord invite, so mods can reach you during verification
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I operate this server and control the manifest URL
+          required: true
+        - label: The listed files comply with r/swg community standards (no malware, no monetization of Disney/LucasArts assets)
+          required: true
+        - label: I ran the validator against my manifest and it passed

@@ -75,7 +75,13 @@ Already running a patcher? You probably don't need to host anything new. Set `fi
 
 ## 3. Submit to the registry
 
-Open a pull request (or message the r/swg mods) adding one entry to `registry.json`:
+First, check your work — the same validation moderators run:
+
+```
+python tools/validate_manifest.py https://patch.yourserver.org/manifest.json
+```
+
+Then [open a server submission issue](https://github.com/srwim/SWG-Unified-Launchpad/issues/new?template=submit-server.yml) — name, manifest URL, era, contact, done. Prefer pull requests? Add one entry to `registry.json` directly (CI validates it automatically):
 
 ```json
 { "serverId": "your-server-id", "name": "Your Server Name", "manifestUrl": "https://patch.yourserver.org/manifest.json", "status": "verified" }

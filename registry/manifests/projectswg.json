@@ -4,6 +4,7 @@
   "name": "Project SWG",
   "description": "NGE/CU emulator built on Holocore (JVM). [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
   "era": "NGE",
+  "engine": "Holocore",
   "website": "https://projectswg.com",
   "discord": "https://discord.gg/projectswg",
   "login": {

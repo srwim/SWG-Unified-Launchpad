@@ -4,6 +4,7 @@
   "name": "SWG Beyond",
   "description": "NGE server with event-driven gameplay and a strong roleplay focus. Challenge Mode scales content beyond original NGE Heroics, and a weekly event calendar (Mustafar Monday, Tusken Tuesday) keeps the game moving for veterans.",
   "era": "NGE",
+  "engine": "SOE",
   "website": "https://swgbeyond.com",
   "discord": "https://discord.gg/swgbeyond",
   "bannerUrl": "https://swgbeyond.com/banner.png",

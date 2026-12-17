@@ -4,6 +4,7 @@
   "name": "SWGEmu \u2014 Finalizer",
   "description": "The original Star Wars Galaxies emulator project. Finalizer is the primary Pre-CU test server. Accounts are created on swgemu.com and entered at the in-game login screen. [Patch URLs pending operator claim via PR.]",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://www.swgemu.com",
   "discord": "https://discord.gg/JH3t7Qh",
   "login": {

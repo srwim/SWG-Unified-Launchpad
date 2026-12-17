@@ -1,0 +1,24 @@
+name: Test population tracker
+on:
+  pull_request:
+  push:
+    branches: [population-devvit]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: devvit/swg-population
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run build

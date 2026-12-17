@@ -4,6 +4,7 @@
   "name": "Empire in Flames",
   "description": "Heavily customized Pre-CU: reworked professions, factional warfare, and original storytelling. [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://www.empireinflames.com",
   "discord": "https://discord.gg/uvNrseC",
   "login": {

@@ -4,6 +4,7 @@
   "name": "SWG Restoration III",
   "description": "CU/NGE hybrid imagining what SWG would look like if development had continued \u2014 version 1.0 with a secretive Jedi unlock system. Restoration (Live) galaxy. [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
   "era": "Hybrid",
+  "engine": "SOE",
   "website": "https://swgr.org",
   "discord": "https://discord.gg/swgr",
   "login": {

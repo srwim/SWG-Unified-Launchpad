@@ -203,10 +203,12 @@ public sealed class ServerViewModel : ViewModelBase
         {
             Status = "Cancelled — partial files are re-verified on next update.";
         }
-        catch (PatchDataUnavailableException)
+        catch (PatchDataUnavailableException pex)
         {
-            Status = "No patch data published — the operator hasn't claimed this entry yet. " +
-                     "Click ✎ to point at a working patch manifest, or install via their website.";
+            // Show the underlying cause (403, timeout, DNS, parse error…) so a
+            // reachable-but-failing server isn't misreported as "unclaimed".
+            Status = $"Couldn't fetch patch data: {FirstMessage(pex.InnerException ?? pex)} " +
+                     "If this persists, click ✎ to point at a working patch manifest, or install via their website.";
         }
         catch (Exception ex)
         {

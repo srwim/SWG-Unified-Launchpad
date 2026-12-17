@@ -114,20 +114,41 @@ public sealed class PatchService
             ct.ThrowIfCancellationRequested();
             try
             {
+                string? contentType;
                 using (var response = await _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct))
                 {
                     response.EnsureSuccessStatusCode();
+                    contentType = response.Content.Headers.ContentType?.MediaType;
                     await using var src = await response.Content.ReadAsStreamAsync(ct);
                     await using var dst = new FileStream(tmpPath, FileMode.Create, FileAccess.Write,
                         FileShare.None, 1 << 20, useAsync: true);
                     await src.CopyToAsync(dst, ct);
                 }
 
+                // Patch endpoints commonly answer with an HTML error page (200 OK)
+                // instead of the file — a missing token, moved endpoint, etc. That
+                // would otherwise surface as a bare "hash verification failed"; catch
+                // it here and surface the server's actual message so it's diagnosable.
+                var downloadedLen = new FileInfo(tmpPath).Length;
+                var looksLikeError =
+                    (contentType is not null && contentType.Contains("html", StringComparison.OrdinalIgnoreCase)) ||
+                    (file.Size > 0 && downloadedLen < file.Size / 2 && downloadedLen < 4096);
+                if (looksLikeError)
+                {
+                    var snippet = await ReadTextSnippetAsync(tmpPath, 300, ct);
+                    throw new InvalidDataException(
+                        $"Patch server returned an error page instead of the file " +
+                        $"(HTTP body: \"{snippet}\"). The download endpoint may have changed " +
+                        $"or now requires authentication.");
+                }
+
                 if (file.ExpectedHash.Length > 0)
                 {
                     var hash = await HashService.ComputeAsync(tmpPath, file.Algo, ct);
                     if (!string.Equals(hash, file.ExpectedHash, StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException("Downloaded file failed hash verification.");
+                        throw new InvalidDataException(
+                            $"Downloaded file failed hash verification " +
+                            $"(got {downloadedLen:N0} bytes, expected {file.Size:N0}).");
 
                     // Atomic swap: replaces a hard link without writing through it.
                     File.Move(tmpPath, destPath, overwrite: true);
@@ -173,5 +194,21 @@ public sealed class PatchService
     private static void TryDelete(string path)
     {
         try { if (File.Exists(path)) File.Delete(path); } catch { /* best effort */ }
+    }
+
+    /// <summary>Reads up to maxChars of a (presumed small, text) file for error messages,
+    /// collapsing whitespace so an HTML error page reads as one clean line.</summary>
+    private static async Task<string> ReadTextSnippetAsync(string path, int maxChars, CancellationToken ct)
+    {
+        try
+        {
+            var buf = new char[maxChars];
+            using var reader = new StreamReader(path);
+            var n = await reader.ReadBlockAsync(buf, 0, maxChars);
+            var text = new string(buf, 0, n);
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ").Trim();
+            return text.Length == 0 ? "(empty response)" : text;
+        }
+        catch { return "(unreadable response)"; }
     }
 }

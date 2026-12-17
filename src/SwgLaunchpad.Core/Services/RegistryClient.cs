@@ -16,7 +16,10 @@ public sealed class RegistryClient
     public RegistryClient(HttpClient? http = null)
     {
         _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("SwgLaunchpad/1.0");
+        // Browser-compatible UA prefix: some patch hosts sit behind Cloudflare
+        // rules that reject bare product tokens.
+        _http.DefaultRequestHeaders.UserAgent.Clear();
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) SwgLaunchpad/1.0");
     }
 
     public async Task<ServerRegistry> GetRegistryAsync(string source, CancellationToken ct = default)

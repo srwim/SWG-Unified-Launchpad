@@ -10,4 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python tools/validate_manifest.py --offline registry/registry.json registry/manifests/*.json
+      - run: |
+          shopt -s nullglob  # manifests/ may be empty
+          python tools/validate_manifest.py --offline registry/registry.json registry/manifests/*.json registry/unlisted/*.json

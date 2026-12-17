@@ -141,8 +141,8 @@ def check_manifest(src, m, offline):
 
 def check_registry(src, reg, offline):
     servers = reg.get("servers")
-    if not isinstance(servers, list) or not servers:
-        err(src, "servers must be a non-empty list")
+    if not isinstance(servers, list):  # empty is fine: nothing listed yet
+        err(src, "servers must be a list")
         return
     seen = set()
     for i, s in enumerate(servers):

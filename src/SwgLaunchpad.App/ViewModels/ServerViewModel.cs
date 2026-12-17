@@ -29,6 +29,8 @@ public sealed class ServerViewModel : ViewModelBase
 
     /// <summary>True when a local override (✎ edit) is in effect for this server.</summary>
     public bool HasOverride { get; }
+    public string? BannerUrl => HasBanner ? Manifest.BannerUrl : null;
+    public bool HasBanner => !string.IsNullOrWhiteSpace(Manifest.BannerUrl);
 
     public event Action<ServerViewModel>? RemoveRequested;
     public event Action<ServerViewModel>? EditRequested;

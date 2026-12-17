@@ -53,6 +53,8 @@ Already listed as a default? The Launchpad ships with a stub entry for every act
 
 Optional but recommended: `statusUrl` powers the live player count on your server card. Point it at anything that returns your population:  SWGEmu-style status XML (any element with a `connected`/`count` attribute or named `online`/`population`/`users`) or plain JSON like `{ "online": 142 }`, or `host:port` for an SWGEmu (Core3) status server (the launcher connects to it directly). The same number feeds the live population table in the r/swg sidebar, refreshed every 15 minutes. Add a peak too if you have one (SWGEmu's `<max>`, or JSON `"peak"`/`"max"`) and it shows beside your count. Servers without a `statusUrl` are listed as not reporting. Not in the launcher, or want an SWGEmu status port instead? See [POPULATION_TRACKING.md](POPULATION_TRACKING.md). `newsUrl` (RSS or Atom) shows your latest headline on the card. Both fail silently if unreachable:  they never block patching.
 
+`bannerUrl` shows on your server card in the launcher: a 3:1 image, ideally a 1200×400 PNG or JPG over https.
+
 ## 2. Host your file manifest
 
 `files.json` lists every file your server adds to or changes from the stock SWG 14.1 client:  your .tre files, your client executable, your configs. Players download each file from `baseUrl + path`.

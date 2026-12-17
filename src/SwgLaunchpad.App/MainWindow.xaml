@@ -77,6 +77,7 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
@@ -91,7 +92,16 @@
                                             ToolTip="Move this server down in your list."/>
                                 </StackPanel>
 
-                                <StackPanel Grid.Column="1">
+                                <!-- ponytail: plain ImageBrush; WPF fetches http(s) itself. Add caching if banners get slow. -->
+                                <Border Grid.Column="1" Width="216" Height="72" CornerRadius="4" Margin="0,0,12,0"
+                                        VerticalAlignment="Center"
+                                        Visibility="{Binding HasBanner, Converter={StaticResource BoolToVis}}">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding BannerUrl}" Stretch="UniformToFill"/>
+                                    </Border.Background>
+                                </Border>
+
+                                <StackPanel Grid.Column="2">
                                     <StackPanel Orientation="Horizontal">
                                         <Ellipse Width="10" Height="10" Fill="{Binding StatusDotBrush}"
                                                  VerticalAlignment="Center" Margin="0,1,8,0"
@@ -150,7 +160,7 @@
                                     </StackPanel>
                                 </StackPanel>
 
-                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <StackPanel Grid.Column="3" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                         <Button Content="✎" Command="{Binding EditCommand}" Padding="8,6"
                                                 ToolTip="Edit this server's details (saved on this PC as a local override)."/>

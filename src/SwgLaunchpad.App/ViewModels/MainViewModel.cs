@@ -140,6 +140,8 @@ public sealed class MainViewModel : ViewModelBase
         IsLoading = false;
     }
 
+    private string? _loadError; // why the last TryLoadServerAsync returned null
+
     private async Task<ServerViewModel?> TryLoadServerAsync(string source, bool isCustom, string? expectedId = null)
     {
         try
@@ -152,7 +154,11 @@ public sealed class MainViewModel : ViewModelBase
             if (!hasOverride && LoadOverride(manifest.ServerId) is { } ov) { manifest = ov; hasOverride = true; }
 
             if (expectedId is not null && manifest.ServerId != expectedId) return null; // identity mismatch
-            if (_allServers.Any(s => s.Manifest.ServerId == manifest.ServerId)) return null; // duplicate
+            if (_allServers.Any(s => s.Manifest.ServerId == manifest.ServerId))
+            {
+                _loadError = $"{manifest.Name} ({manifest.ServerId}) is already in your list.";
+                return null;
+            }
             var vm = new ServerViewModel(manifest, source, isCustom, _paths, _installer,
                 _launchService, _newsService, _populationService, hasOverride);
             vm.RemoveRequested += RemoveCustomServer;
@@ -162,8 +168,9 @@ public sealed class MainViewModel : ViewModelBase
             _allServers.Add(vm);
             return vm;
         }
-        catch
+        catch (Exception ex)
         {
+            _loadError = ex.Message;
             return null;
         }
     }
@@ -193,23 +200,28 @@ public sealed class MainViewModel : ViewModelBase
         if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.ManifestSource)) return;
 
         var source = dialog.ManifestSource.Trim();
-        if (_settings.CustomManifestSources.Contains(source, StringComparer.OrdinalIgnoreCase))
+        var saved = _settings.CustomManifestSources.Contains(source, StringComparer.OrdinalIgnoreCase);
+        if (saved && _allServers.Any(s => string.Equals(s.Source, source, StringComparison.OrdinalIgnoreCase)))
         {
             StatusBar = "That server is already in your list.";
             return;
         }
+        // saved but not loaded (unreachable at startup): retry the load below
 
         StatusBar = "Checking manifest…";
+        _loadError = null;
         var vm = await TryLoadServerAsync(source, isCustom: true);
         if (vm is null)
         {
-            StatusBar = "Could not load a valid server manifest from that address. " +
-                        "It must be a manifest.json as described in the submission guide.";
+            StatusBar = "Could not add server: " + (_loadError ?? "unknown error");
             return;
         }
 
-        _settings.CustomManifestSources.Add(source);
-        _settings.Save(_paths.SettingsFile);
+        if (!saved)
+        {
+            _settings.CustomManifestSources.Add(source);
+            _settings.Save(_paths.SettingsFile);
+        }
         RebuildEraFilters();
         ApplyFilter();
         StatusBar = $"Added {vm.Name}.";

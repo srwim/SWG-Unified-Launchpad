@@ -4,6 +4,7 @@
   "name": "Project SWG",
   "description": "The official CU emulator running on Holocore, an open-source JVM engine targeting Publish 23/24. Includes all four expansions — Jump to Lightspeed, Rage of Wookiees, Trials of Obi-Wan, and The Complete Online Adventures. Non-profit and fully open source.",
   "era": "CU",
+  "engine": "Holocore",
   "website": "https://projectswg.com",
   "discord": "https://discord.gg/BWhBx4F",
   "login": {

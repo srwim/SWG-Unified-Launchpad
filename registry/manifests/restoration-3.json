@@ -4,6 +4,7 @@
   "name": "SWG Restoration III",
   "description": "Fan-made CU revival imagining SWG's continued evolution post-NGE. Features the Combat Upgrade multi-profession system combined with all NGE expansions and planets, a secretive Jedi unlock path, and regularly published new content. 20,000+ Discord members.",
   "era": "CU",
+  "engine": "SOE",
   "website": "https://swgr.org",
   "discord": "https://discord.gg/swgr",
   "login": {

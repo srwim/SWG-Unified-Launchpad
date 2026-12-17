@@ -4,6 +4,7 @@
   "name": "SWG: Attack of the Clones",
   "description": "Pre-CU server themed around the Clone Wars era. Play as a soldier in the Grand Army of the Republic or fight for the Confederacy of Independent Systems during the height of the galactic conflict.",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://www.swg-aotc.com",
   "discord": "https://discord.gg/BzrVgjs",
   "login": {

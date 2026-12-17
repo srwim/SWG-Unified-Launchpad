@@ -4,6 +4,7 @@
   "name": "SWG Awakening",
   "description": "Pre-CU server with quality-of-life improvements, custom content, and an active events team. Faithful to the Pre-CU era while adding original quests, expanded content, and a community-driven roadmap. Requires an original SWG disc set.",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://www.swgawakening.com",
   "discord": "https://discord.gg/QxQSXwY",
   "login": {

@@ -15,11 +15,16 @@ public sealed class ServerManifest
     [JsonPropertyName("name")] public string Name { get; set; } = "";
     [JsonPropertyName("description")] public string Description { get; set; } = "";
     [JsonPropertyName("era")] public string Era { get; set; } = "";
+    /// <summary>Server engine: "Core3" (SWGEmu), "SOE" (original source), "Holocore", or "Other".</summary>
+    [JsonPropertyName("engine")] public string? Engine { get; set; }
     [JsonPropertyName("website")] public string? Website { get; set; }
     [JsonPropertyName("discord")] public string? Discord { get; set; }
     [JsonPropertyName("bannerUrl")] public string? BannerUrl { get; set; }
     [JsonPropertyName("newsUrl")] public string? NewsUrl { get; set; }
-    /// <summary>Optional endpoint returning player count (SWGEmu status XML or JSON).</summary>
+    /// <summary>
+    /// Optional player-count source: an http(s) URL returning SWGEmu status XML
+    /// or JSON, or "host:port" for an SWGEmu (Core3) status server.
+    /// </summary>
     [JsonPropertyName("statusUrl")] public string? StatusUrl { get; set; }
     [JsonPropertyName("login")] public LoginInfo Login { get; set; } = new();
     [JsonPropertyName("client")] public ClientInfo Client { get; set; } = new();
@@ -27,6 +32,16 @@ public sealed class ServerManifest
     [JsonPropertyName("auth")] public AuthInfo Auth { get; set; } = new();
 
     private static readonly Regex ServerIdPattern = new("^[a-z0-9][a-z0-9-]{1,63}$", RegexOptions.Compiled);
+    private static readonly Regex HostPortPattern = new(@"^([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+):(\d{1,5})$", RegexOptions.Compiled);
+
+    /// <summary>True when statusUrl is "host:port" (an SWGEmu status server) rather than a URL.</summary>
+    public static bool TryParseStatusHostPort(string? statusUrl, out string host, out int port)
+    {
+        var m = HostPortPattern.Match(statusUrl?.Trim() ?? "");
+        host = m.Success ? m.Groups[1].Value : "";
+        port = m.Success && int.TryParse(m.Groups[2].Value, out var p) && p is > 0 and < 65536 ? p : 0;
+        return port != 0;
+    }
 
     /// <summary>Throws if the manifest is structurally invalid or unsafe.</summary>
     public void Validate()
@@ -60,7 +75,8 @@ public sealed class ServerManifest
         RequireWebUrlIfPresent(Discord, "discord");
         RequireWebUrlIfPresent(BannerUrl, "bannerUrl");
         RequireWebUrlIfPresent(NewsUrl, "newsUrl");
-        RequireWebUrlIfPresent(StatusUrl, "statusUrl");
+        if (!TryParseStatusHostPort(StatusUrl, out _, out _))
+            RequireWebUrlIfPresent(StatusUrl, "statusUrl");
         RequireWebUrlIfPresent(Auth.RegisterUrl, "auth.registerUrl");
         RequireWebUrlIfPresent(Auth.PasswordResetUrl, "auth.passwordResetUrl");
         if (!string.IsNullOrWhiteSpace(Auth.LoginUrl))

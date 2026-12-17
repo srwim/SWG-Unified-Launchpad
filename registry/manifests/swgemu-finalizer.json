@@ -4,6 +4,7 @@
   "name": "SWGEmu — Finalizer",
   "description": "The official SWGEmu Pre-CU server and reference implementation of the open-source Core3 engine. All engine development is tested here first. Requires an original Star Wars Galaxies disc set (An Empire Divided, Total Experience, or Complete Online Adventures).",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://www.swgemu.com",
   "discord": "https://discord.gg/JH3t7Qh",
   "login": {

@@ -4,6 +4,7 @@
   "name": "SWGReturns",
   "description": "Two galaxies, one community — SWGReturns (Pre-CU) and SWG Talon (NGE) merged to offer both classic Pre-CU and full NGE experiences under a single banner. No original discs required.",
   "era": "Pre-CU / NGE",
+  "engine": "Core3",
   "website": "https://swgreturns.com",
   "discord": "https://discord.gg/xY5WuwfcFD",
   "login": {

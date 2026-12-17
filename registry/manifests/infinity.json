@@ -4,6 +4,7 @@
   "name": "SWG Infinity",
   "description": "One of the largest Pre-CU servers with 800+ active weekly players. No original discs required — the launcher downloads all game files automatically. Features full Jedi unlock, Jump to Lightspeed (~75% complete), and all 34+ professions.",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://www.swginfinity.com",
   "discord": "https://discord.gg/swginfinity",
   "login": {

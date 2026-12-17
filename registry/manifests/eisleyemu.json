@@ -4,6 +4,7 @@
   "name": "EisleyEmu",
   "description": "European-hosted Pre-CU SWGEmu server delivering the Star Wars Galaxies experience as it was originally intended, with low-latency access optimized for EU players.",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://eisleyemu.de",
   "discord": "https://discord.gg/tc9NPS5npw",
   "login": {

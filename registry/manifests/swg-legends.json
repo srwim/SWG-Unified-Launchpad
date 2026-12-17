@@ -4,6 +4,7 @@
   "name": "SWG Legends",
   "description": "The most populated NGE server, recreating the full live NGE experience with Jump to Lightspeed, all expansions, and ongoing live events. Register on swglegends.com, then sign in at the in-game login screen.",
   "era": "NGE",
+  "engine": "SOE",
   "website": "https://swglegends.com",
   "discord": "https://discord.gg/swg-legends",
   "statusUrl": "https://backup.swglegends.com/server_status_test.php",

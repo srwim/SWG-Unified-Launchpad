@@ -4,6 +4,7 @@
   "name": "SWG Sentinels Republic",
   "description": "Pre-CU server built on the SWGEmu core with thousands of registered players and an active development roadmap toward Jump to Lightspeed. One of the most established Pre-CU communities.",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://swgsremu.com",
   "discord": "https://discord.gg/PDYYWYHJ",
   "login": {

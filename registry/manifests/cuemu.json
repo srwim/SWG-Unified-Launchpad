@@ -4,6 +4,7 @@
   "name": "CUEmu",
   "description": "Combat Upgrade emulator built on SWGEmu Core3, targeting Publish 23 CU gameplay with authentic CU combat, skill progression, and content including Kashyyyk and Mustafar. Currently in open beta.",
   "era": "CU",
+  "engine": "Core3",
   "website": "https://cuemu.com",
   "discord": "https://discord.com/invite/RJ6eEsW",
   "login": {

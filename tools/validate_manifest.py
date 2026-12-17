@@ -20,7 +20,9 @@ from pathlib import Path
 
 SERVER_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+HOST_PORT_RE = re.compile(r"^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+:([1-9]\d{0,4})$")
 ERAS = {"Pre-CU", "CU", "NGE"}
+ENGINES = {"Core3", "SOE", "Holocore", "Other"}
 FORMATS = {"required2", "roc", "swglegends"}
 # ponytail: browser UA prefix — some patch hosts sit behind Cloudflare rules
 # that reject bare product tokens (mirrors RegistryClient.cs).
@@ -67,8 +69,16 @@ def check_manifest(src, m, offline):
     era = m.get("era", "")
     if era and not all(t.strip() in ERAS for t in era.split("/")):
         warn(src, f"era should combine Pre-CU / CU / NGE, got {era!r}")
-    for f in ("website", "discord", "bannerUrl", "newsUrl", "statusUrl"):
+    if "engine" in m and m["engine"] not in ENGINES:
+        err(src, f"engine must be one of {sorted(ENGINES)}, got {m['engine']!r}")
+    for f in ("website", "discord", "bannerUrl", "newsUrl"):
         check_url(src, f, m.get(f))
+    status = m.get("statusUrl")
+    hp = HOST_PORT_RE.match(status or "")  # host:port = SWGEmu status server
+    if hp and int(hp[2]) > 65535:
+        err(src, f"statusUrl port out of range: {status}")
+    elif status and not hp:
+        check_url(src, "statusUrl", status)
 
     login = m.get("login") or {}
     if not login.get("host"):

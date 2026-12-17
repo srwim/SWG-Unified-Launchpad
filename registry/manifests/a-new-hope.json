@@ -4,6 +4,7 @@
   "name": "SWG: A New Hope",
   "description": "Pre-CU SWGEmu server themed around the original A New Hope era of Star Wars. Multiple accounts available on request — open a ticket in Discord.",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://swg-anh.com",
   "discord": "https://discord.gg/whzdTemFtv",
   "login": {

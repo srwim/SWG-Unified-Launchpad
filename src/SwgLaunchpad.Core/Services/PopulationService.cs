@@ -1,5 +1,8 @@
+using System.Net.Sockets;
+using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
+using SwgLaunchpad.Core.Models;
 
 namespace SwgLaunchpad.Core.Services;
 
@@ -11,6 +14,9 @@ namespace SwgLaunchpad.Core.Services;
 ///         (any element named "users" with a "connected" attribute, or an
 ///          element/attribute named "online"/"population")
 ///   JSON: { "online": 142 }  or  { "population": 142 }  or  { "users": 142 }
+///
+/// statusUrl may also be "host:port": an SWGEmu (Core3) status server, which
+/// writes its status XML to any TCP client and hangs up.
 /// </summary>
 public sealed class PopulationService
 {
@@ -27,7 +33,9 @@ public sealed class PopulationService
         if (string.IsNullOrWhiteSpace(statusUrl)) return null;
         try
         {
-            var body = (await _http.GetStringAsync(statusUrl, ct)).TrimStart();
+            var body = (ServerManifest.TryParseStatusHostPort(statusUrl, out var host, out var port)
+                ? await ReadStatusPortAsync(host, port, ct)
+                : await _http.GetStringAsync(statusUrl, ct)).TrimStart();
             return body.StartsWith('{') || body.StartsWith('[')
                 ? ParseJson(body)
                 : ParseXml(body);
@@ -36,6 +44,21 @@ public sealed class PopulationService
         {
             return null;
         }
+    }
+
+    private static async Task<string> ReadStatusPortAsync(string host, int port, CancellationToken ct)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(8));
+        using var tcp = new TcpClient();
+        await tcp.ConnectAsync(host, port, timeout.Token);
+        using var reader = new StreamReader(tcp.GetStream(), Encoding.Latin1); // Core3 sends ISO-8859-1
+        var buffer = new char[16 * 1024];
+        var text = new StringBuilder();
+        int read;
+        while (text.Length < 1 << 20 && (read = await reader.ReadAsync(buffer, timeout.Token)) > 0)
+            text.Append(buffer, 0, read);
+        return text.ToString();
     }
 
     private static int? ParseXml(string xml)

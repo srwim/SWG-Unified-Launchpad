@@ -4,6 +4,7 @@
   "name": "Sunrunner II",
   "description": "Pre-CU server with a wealth of expanded and original content — new planets, weapons, armor, housing, loot, and creatures — alongside content from all original SWG expansions. Spiritual successor to the live Sunrunner galaxy.",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://swgsunrunner2.com",
   "discord": "https://discord.gg/q6mHDqR",
   "login": {

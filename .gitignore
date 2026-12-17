@@ -28,3 +28,6 @@ Thumbs.db
 
 # Launcher user data (local installs, settings, credentials)
 # (nothing in the repo root; install root lives in %APPDATA%)
+
+# Python
+__pycache__/

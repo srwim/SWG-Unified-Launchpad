@@ -4,6 +4,7 @@
   "name": "Empire in Flames",
   "description": "Post-Endor Pre-CU server and spiritual successor to the live Starsider galaxy. Features a hybrid profession system combining Pre-CU depth with NGE ergonomics, active Jump to Lightspeed space combat, and original seasonal events.",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://www.empireinflames.net",
   "discord": "https://discord.gg/uvNrseC",
   "login": {

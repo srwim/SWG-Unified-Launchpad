@@ -4,6 +4,7 @@
   "name": "SWG Reckoning",
   "description": "Pre-CU SWGEmu server focused on a balanced, polished classic experience with an active PvP community. Discord verification required to access the launcher download. Requires an original SWG disc set.",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://swgreckoning.org",
   "discord": "https://discord.gg/NgSWaU7V",
   "login": {

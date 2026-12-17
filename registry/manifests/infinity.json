@@ -4,6 +4,7 @@
   "name": "SWG Infinity",
   "description": "The largest Pre-CU server: 800+ active weekly players, Jedi unlock, space combat, 34+ professions. Launcher downloads all game files \u2014 no original discs needed. [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://www.swginfinity.com",
   "discord": "https://discord.gg/swginfinity",
   "login": {

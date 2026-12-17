@@ -4,6 +4,7 @@
   "name": "SWG: Attack of the Clones",
   "description": "Clone Wars-era themed Pre-CU server. [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://www.swg-aotc.com",
   "discord": "https://discord.gg/BzrVgjs",
   "login": {

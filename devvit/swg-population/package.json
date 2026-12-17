@@ -1,0 +1,23 @@
+{
+  "private": true,
+  "name": "swg-population",
+  "version": "0.0.0",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild --bundle --log-level=warning --target=es2023 --format=cjs --outdir=dist/server --platform=node src/server/index.ts",
+    "test": "tsc --noEmit -p . && node --experimental-strip-types --no-warnings=ExperimentalWarning --test src/server/*.test.ts",
+    "playtest": "devvit playtest",
+    "upload": "npm run build && devvit upload"
+  },
+  "devDependencies": {
+    "@devvit/web": "0.15.8",
+    "@types/node": "24.19.4",
+    "devvit": "0.15.8",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=22.6.0"
+  }
+}

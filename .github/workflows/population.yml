@@ -1,0 +1,22 @@
+name: Push population to r/swg
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: population
+  cancel-in-progress: false  # a cancelled run could leave a half-pushed registry branch
+permissions:
+  contents: write       # push reddit/<serverId> branches for launcher listings
+  pull-requests: write  # open those PRs
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python tools/population_push.py
+        env:
+          DEVVIT_ENDPOINT: ${{ secrets.DEVVIT_ENDPOINT }}
+          DEVVIT_TOKEN: ${{ secrets.DEVVIT_TOKEN }}
+          GH_TOKEN: ${{ github.token }}

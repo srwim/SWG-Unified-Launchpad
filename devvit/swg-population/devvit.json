@@ -1,0 +1,58 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "swg-population",
+  "server": {
+    "externalEndpoints": {
+      "servers": {
+        "endpoint": "/external/servers",
+        "scopes": [
+          "global"
+        ]
+      },
+      "population": {
+        "endpoint": "/external/population",
+        "scopes": [
+          "global"
+        ]
+      }
+    }
+  },
+  "permissions": {
+    "reddit": true,
+    "redis": true,
+    "http": {
+      "enable": false
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Add your server to the population tracker",
+        "description": "Server owners: show your live player count in the r/swg sidebar.",
+        "forUserType": "user",
+        "location": "subreddit",
+        "endpoint": "/internal/menu/submit"
+      },
+      {
+        "label": "Review server submissions",
+        "description": "Approve or reject population tracker submissions.",
+        "forUserType": "moderator",
+        "location": "subreddit",
+        "endpoint": "/internal/menu/review"
+      }
+    ]
+  },
+  "forms": {
+    "submitServer": "/internal/form/submit",
+    "reviewServer": "/internal/form/review"
+  },
+  "triggers": {
+    "onAppInstall": "/internal/on/app/install"
+  },
+  "scripts": {
+    "build": "npm run build"
+  },
+  "dev": {
+    "subreddit": "swg_population_dev"
+  }
+}

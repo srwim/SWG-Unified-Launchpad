@@ -4,6 +4,7 @@
   "name": "Stardust 2.1",
   "description": "Pre-CU server built on the Stardust 2 codebase. [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://stardust-swg.com",
   "discord": "https://discord.gg/6YyEmcRt",
   "login": {

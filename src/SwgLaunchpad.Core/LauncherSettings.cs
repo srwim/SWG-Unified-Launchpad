@@ -7,7 +7,7 @@ namespace SwgLaunchpad.Core;
 public sealed class LauncherSettings
 {
     public const string DefaultRegistrySource =
-        "https://raw.githubusercontent.com/r-swg/launchpad-registry/main/registry.json";
+        "https://raw.githubusercontent.com/srwim/SWG-Unified-Launchpad/main/registry/registry.json";
 
     [JsonPropertyName("registrySource")]
     public string RegistrySource { get; set; } = DefaultRegistrySource;
@@ -25,6 +25,14 @@ public sealed class LauncherSettings
     /// </summary>
     [JsonPropertyName("customManifestSources")]
     public List<string> CustomManifestSources { get; set; } = new();
+
+    /// <summary>Registry servers the user deleted from their list (restorable).</summary>
+    [JsonPropertyName("hiddenServerIds")]
+    public List<string> HiddenServerIds { get; set; } = new();
+
+    /// <summary>Manual server order (serverIds). Empty = default sort (installed first, then name).</summary>
+    [JsonPropertyName("serverOrder")]
+    public List<string> ServerOrder { get; set; } = new();
 
     [JsonPropertyName("windowWidth")] public double WindowWidth { get; set; } = 960;
     [JsonPropertyName("windowHeight")] public double WindowHeight { get; set; } = 700;

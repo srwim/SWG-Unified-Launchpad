@@ -31,7 +31,7 @@ Create a `manifest.json` at a stable HTTPS URL you control (your patch server, y
 }
 ```
 
-Rules: `serverId` is permanent (lowercase letters, digits, hyphens):  it names your players' install folder, so pick it once. All URLs must be HTTPS. `era` should be one of `Pre-CU`, `CU`, `NGE`, `Hybrid`. Set `allowMultiInstance` to `false` if your rules forbid dual-boxing; the launcher will enforce it.
+Rules: `serverId` is permanent (lowercase letters, digits, hyphens):  it names your players' install folder, so pick it once. All URLs must be HTTPS. `era` should be `Pre-CU`, `CU`, or `NGE` (it drives the era filter; dual-galaxy servers can combine, e.g. `"Pre-CU / NGE"`). Set `allowMultiInstance` to `false` if your rules forbid dual-boxing; the launcher will enforce it.
 
 Accounts: if players log in at the in-game login screen (SWGEmu style), omit `auth` or use `"auth": { "mode": "none" }`. If your launcher collects credentials (Legends style), use:
 
@@ -71,9 +71,17 @@ python tools/generate_file_manifest.py "C:\path\to\your\patch\files" > files.jso
 
 Regenerate and re-upload `files.json` every time you patch. That's your entire release process; players get the update on next launch. Paths are relative, forward slashes, no `..`:  the launcher rejects manifests that try to write outside the install folder.
 
+Already running a patcher? You probably don't need to host anything new. Set `files.format` to reuse your existing file list as-is: `"required2"` for SWGEmu-Launchpad-style `required2.txt` (`path;size;MD5` lines), `"roc"` for RoC/Awakening-family launcher manifests (`{"required":[{name,size,md5,url}]}`), or `"swglegends"` for the SWG Legends launcher format (`{"patches":{"<key>":{name,type,path,size,checksum}}}`, MD5 checksums, files served individually from a `download.php?file=<path>` endpoint alongside the manifest). If your launcher layers a base-client list under your server files (the common pattern), list those extra sources in `files.extraManifestUrls`:  the launcher unions them, with your primary manifest winning on collisions.
+
 ## 3. Submit to the registry
 
-Open a pull request (or message the r/swg mods) adding one entry to `registry.json`:
+First, check your work — the same validation moderators run:
+
+```
+python tools/validate_manifest.py https://patch.yourserver.org/manifest.json
+```
+
+Then [open a server submission issue](https://github.com/srwim/SWG-Unified-Launchpad/issues/new?template=submit-server.yml) — name, manifest URL, era, contact, done. Prefer pull requests? Add one entry to `registry.json` directly (CI validates it automatically):
 
 ```json
 { "serverId": "your-server-id", "name": "Your Server Name", "manifestUrl": "https://patch.yourserver.org/manifest.json", "status": "verified" }

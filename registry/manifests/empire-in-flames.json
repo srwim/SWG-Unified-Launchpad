@@ -2,9 +2,9 @@
   "manifestVersion": 1,
   "serverId": "empire-in-flames",
   "name": "Empire in Flames",
-  "description": "Heavily customized Pre-CU: reworked professions, factional warfare, and original storytelling. [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
+  "description": "Post-Endor Pre-CU server and spiritual successor to the live Starsider galaxy. Features a hybrid profession system combining Pre-CU depth with NGE ergonomics, active Jump to Lightspeed space combat, and original seasonal events.",
   "era": "Pre-CU",
-  "website": "https://www.empireinflames.com",
+  "website": "https://www.empireinflames.net",
   "discord": "https://discord.gg/uvNrseC",
   "login": {
     "host": "login.empireinflames.com",
@@ -16,11 +16,12 @@
     "allowMultiInstance": true
   },
   "files": {
-    "baseUrl": "https://patch.example.invalid/empire-in-flames/files/",
-    "fileManifestUrl": "https://patch.example.invalid/empire-in-flames/files.json"
+    "baseUrl": "https://patch.empireinflames.com/files/",
+    "fileManifestUrl": "https://patch.empireinflames.com/files.json"
   },
   "auth": {
-    "mode": "none"
+    "mode": "none",
+    "registerUrl": "https://empireinflames.net/community"
   },
-  "newsUrl": "https://www.empireinflames.com/feed/"
+  "newsUrl": "https://www.empireinflames.net/feed/"
 }

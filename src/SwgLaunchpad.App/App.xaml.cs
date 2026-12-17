@@ -19,7 +19,9 @@ public partial class App : Application
         if (!createdNew)
         {
             // Bring the existing window to the front instead of silently dying.
-            var existing = Process.GetProcessesByName("SwgLaunchpad").FirstOrDefault();
+            // (Exclude ourselves — GetProcessesByName also matches this process.)
+            var existing = Process.GetProcessesByName("SwgLaunchpad")
+                .FirstOrDefault(p => p.Id != Environment.ProcessId && p.MainWindowHandle != IntPtr.Zero);
             if (existing is not null)
             {
                 ShowWindow(existing.MainWindowHandle, 9 /* SW_RESTORE */);

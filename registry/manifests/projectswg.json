@@ -2,24 +2,25 @@
   "manifestVersion": 1,
   "serverId": "projectswg",
   "name": "Project SWG",
-  "description": "NGE/CU emulator built on Holocore (JVM). [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
-  "era": "NGE",
+  "description": "The official CU emulator running on Holocore, an open-source JVM engine targeting Publish 23/24. Includes all four expansions — Jump to Lightspeed, Rage of Wookiees, Trials of Obi-Wan, and The Complete Online Adventures. Non-profit and fully open source.",
+  "era": "CU",
   "website": "https://projectswg.com",
-  "discord": "https://discord.gg/projectswg",
+  "discord": "https://discord.gg/BWhBx4F",
   "login": {
     "host": "login.projectswg.com",
     "port": 44453
   },
   "client": {
-    "executable": "SWGEmu.exe",
+    "executable": "SwgClient_r.exe",
     "arguments": "",
     "allowMultiInstance": true
   },
   "files": {
-    "baseUrl": "https://patch.example.invalid/projectswg/files/",
-    "fileManifestUrl": "https://patch.example.invalid/projectswg/files.json"
+    "baseUrl": "https://patch.projectswg.com/files/",
+    "fileManifestUrl": "https://patch.projectswg.com/files.json"
   },
   "auth": {
-    "mode": "none"
+    "mode": "none",
+    "registerUrl": "https://projectswg.com"
   }
 }

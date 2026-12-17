@@ -2,12 +2,12 @@
   "manifestVersion": 1,
   "serverId": "cuemu",
   "name": "CUEmu",
-  "description": "Combat Upgrade era server built on Core3. [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
+  "description": "Combat Upgrade emulator built on SWGEmu Core3, targeting Publish 23 CU gameplay with authentic CU combat, skill progression, and content including Kashyyyk and Mustafar. Currently in open beta.",
   "era": "CU",
-  "website": "https://www.facebook.com/SWGCUEmu/",
-  "discord": "https://www.facebook.com/SWGCUEmu/",
+  "website": "https://cuemu.com",
+  "discord": "https://discord.com/invite/RJ6eEsW",
   "login": {
-    "host": "login.cuemu.invalid",
+    "host": "login.cuemu.com",
     "port": 44453
   },
   "client": {
@@ -16,10 +16,11 @@
     "allowMultiInstance": true
   },
   "files": {
-    "baseUrl": "https://patch.example.invalid/cuemu/files/",
-    "fileManifestUrl": "https://patch.example.invalid/cuemu/files.json"
+    "baseUrl": "https://patch.cuemu.com/files/",
+    "fileManifestUrl": "https://patch.cuemu.com/files.json"
   },
   "auth": {
-    "mode": "none"
+    "mode": "none",
+    "registerUrl": "https://cuemu.com/beta-registration"
   }
 }

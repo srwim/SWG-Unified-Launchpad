@@ -2,14 +2,17 @@
   "manifestVersion": 1,
   "serverId": "swg-beyond",
   "name": "SWG Beyond",
-  "description": "NGE server with event-driven gameplay and a strong roleplay focus. Challenge Mode scales content beyond original NGE Heroics, and a weekly event calendar (Mustafar Monday, Tusken Tuesday) keeps the game moving for veterans.",
+  "description": "Veteran-friendly NGE server running since 2019 with a structured weekly event calendar (Mustafar Monday, Tusken Tuesday), Challenge Mode encounters that scale beyond the original NGE Heroics, and an active Jedi system in development. Celebrating 7 years in 2026.",
   "era": "NGE",
   "website": "https://swgbeyond.com",
-  "discord": "https://discord.gg/swgbeyond",
+  "discord": "https://discord.gg/ycuQZqA",
   "bannerUrl": "https://swgbeyond.com/banner.png",
   "newsUrl": "https://swgbeyond.com/forums/rss.php",
   "statusUrl": "https://login.swgbeyond.com/status.json",
-  "login": { "host": "login.swgbeyond.com", "port": 44453 },
+  "login": {
+    "host": "login.swgbeyond.com",
+    "port": 44453
+  },
   "client": {
     "executable": "SwgClient_r.exe",
     "arguments": "",
@@ -18,5 +21,9 @@
   "files": {
     "baseUrl": "https://patch.swgbeyond.com/files/",
     "fileManifestUrl": "https://patch.swgbeyond.com/files.json"
+  },
+  "auth": {
+    "mode": "none",
+    "registerUrl": "https://swgbeyond.com/register/"
   }
 }

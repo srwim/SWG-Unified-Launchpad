@@ -42,16 +42,48 @@ public sealed class ServerManifest
         if (string.IsNullOrWhiteSpace(Client.Executable) ||
             Client.Executable.IndexOfAny(new[] { '/', '\\' }) >= 0)
             throw new InvalidDataException("client.executable must be a bare file name.");
-        RequireHttps(Files.BaseUrl, "files.baseUrl");
-        RequireHttps(Files.FileManifestUrl, "files.fileManifestUrl");
+        // http is tolerated for patch data (several real patch servers are
+        // http-only) because every downloaded byte is hash-verified anyway.
+        RequireWebUrl(Files.BaseUrl, "files.baseUrl");
+        RequireWebUrl(Files.FileManifestUrl, "files.fileManifestUrl");
         if (!Files.BaseUrl.EndsWith('/'))
             throw new InvalidDataException("files.baseUrl must end with '/'.");
+        if (!FileManifestFormats.IsKnown(Files.Format))
+            throw new InvalidDataException($"Unknown files.format '{Files.Format}' (use launchpad, required2, or roc).");
+        foreach (var extra in Files.ExtraManifestUrls)
+            RequireWebUrl(extra, "files.extraManifestUrls");
+
+        // Optional URLs are opened via the shell or fetched — never allow
+        // anything but web URLs (a hostile manifest must not be able to point
+        // "Website" at a local executable).
+        RequireWebUrlIfPresent(Website, "website");
+        RequireWebUrlIfPresent(Discord, "discord");
+        RequireWebUrlIfPresent(BannerUrl, "bannerUrl");
+        RequireWebUrlIfPresent(NewsUrl, "newsUrl");
+        RequireWebUrlIfPresent(StatusUrl, "statusUrl");
+        RequireWebUrlIfPresent(Auth.RegisterUrl, "auth.registerUrl");
+        RequireWebUrlIfPresent(Auth.PasswordResetUrl, "auth.passwordResetUrl");
+        if (!string.IsNullOrWhiteSpace(Auth.LoginUrl))
+            RequireHttps(Auth.LoginUrl, "auth.loginUrl"); // credentials are POSTed here
     }
 
     private static void RequireHttps(string? url, string field)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
             throw new InvalidDataException($"{field} must be an absolute https:// URL.");
+    }
+
+    private static void RequireWebUrl(string? url, string field)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+            throw new InvalidDataException($"{field} must be an absolute http(s) URL.");
+    }
+
+    private static void RequireWebUrlIfPresent(string? url, string field)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return;
+        RequireWebUrl(url, field);
     }
 }
 
@@ -72,6 +104,16 @@ public sealed class FilesInfo
 {
     [JsonPropertyName("baseUrl")] public string BaseUrl { get; set; } = "";
     [JsonPropertyName("fileManifestUrl")] public string FileManifestUrl { get; set; } = "";
+
+    /// <summary>File-manifest format: "launchpad" (default), "required2", or "roc". See FileManifestFormats.</summary>
+    [JsonPropertyName("format")] public string Format { get; set; } = FileManifestFormats.Launchpad;
+
+    /// <summary>
+    /// Additional file manifests (same format) unioned beneath the primary —
+    /// the primary wins on path collisions. Lets a server compose "engine base
+    /// client + my files" the way the existing launcher ecosystem does.
+    /// </summary>
+    [JsonPropertyName("extraManifestUrls")] public List<string> ExtraManifestUrls { get; set; } = new();
 }
 
 /// <summary>

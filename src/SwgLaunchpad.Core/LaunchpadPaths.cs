@@ -23,6 +23,10 @@ public sealed class LaunchpadPaths
     public string HashCacheFile(string serverId) => Path.Combine(StateDir, $"hashcache-{serverId}.json");
     public string SettingsFile => Path.Combine(StateDir, "settings.json");
 
+    /// <summary>Local per-server manifest overrides (user edits via the ✎ dialog).</summary>
+    public string OverridesDir => Path.Combine(StateDir, "overrides");
+    public string OverrideFile(string serverId) => Path.Combine(OverridesDir, serverId + ".json");
+
     public void EnsureCreated()
     {
         Directory.CreateDirectory(ServersDir);

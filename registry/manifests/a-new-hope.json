@@ -1,0 +1,26 @@
+{
+  "manifestVersion": 1,
+  "serverId": "a-new-hope",
+  "name": "SWG: A New Hope",
+  "description": "Pre-CU SWGEmu server themed around the original A New Hope era of Star Wars. Multiple accounts available on request — open a ticket in Discord.",
+  "era": "Pre-CU",
+  "website": "https://swg-anh.com",
+  "discord": "https://discord.gg/whzdTemFtv",
+  "login": {
+    "host": "login.swg-anh.com",
+    "port": 44453
+  },
+  "client": {
+    "executable": "SWGEmu.exe",
+    "arguments": "",
+    "allowMultiInstance": false
+  },
+  "files": {
+    "baseUrl": "https://patch.swg-anh.com/files/",
+    "fileManifestUrl": "https://patch.swg-anh.com/files.json"
+  },
+  "auth": {
+    "mode": "none",
+    "registerUrl": "https://swg-anh.com"
+  }
+}

@@ -1,0 +1,13 @@
+name: Validate registry
+on:
+  pull_request:
+    paths: ["registry/**", "tools/validate_manifest.py"]
+  push:
+    branches: [main]
+    paths: ["registry/**"]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python tools/validate_manifest.py --offline registry/registry.json registry/manifests/*.json

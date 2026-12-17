@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "serverId": "awakening",
   "name": "SWG Awakening",
-  "description": "Pre-CU server with quality-of-life improvements, custom content, and an active events team. Open-source launcher (CycloneAwakening/SWGAwakening on GitHub). [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
+  "description": "Pre-CU server with quality-of-life improvements, custom content, and an active events team. Faithful to the Pre-CU era while adding original quests, expanded content, and a community-driven roadmap. Requires an original SWG disc set.",
   "era": "Pre-CU",
   "website": "https://www.swgawakening.com",
   "discord": "https://discord.gg/QxQSXwY",
@@ -16,8 +16,12 @@
     "allowMultiInstance": true
   },
   "files": {
-    "baseUrl": "https://patch.example.invalid/awakening/files/",
-    "fileManifestUrl": "https://patch.example.invalid/awakening/files.json"
+    "format": "roc",
+    "baseUrl": "http://patcher.swgawakening.com/launcher/live/game_files/",
+    "fileManifestUrl": "http://patcher.swgawakening.com/launcher/live/manager/manifest.json",
+    "extraManifestUrls": [
+      "https://raw.githubusercontent.com/SWG-Awakening/SWG-Awakening-Launcher/master/json/required.json"
+    ]
   },
   "auth": {
     "mode": "none",

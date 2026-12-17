@@ -2,10 +2,10 @@
   "manifestVersion": 1,
   "serverId": "swgreturns",
   "name": "SWGReturns",
-  "description": "Community Pre-CU project. [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
-  "era": "Pre-CU",
+  "description": "Two galaxies, one community — SWGReturns (Pre-CU) and SWG Talon (NGE) merged to offer both classic Pre-CU and full NGE experiences under a single banner. No original discs required.",
+  "era": "Pre-CU / NGE",
   "website": "https://swgreturns.com",
-  "discord": "https://discord.gg/C3AxSTqtnP",
+  "discord": "https://discord.gg/xY5WuwfcFD",
   "login": {
     "host": "login.swgreturns.com",
     "port": 44453
@@ -16,10 +16,11 @@
     "allowMultiInstance": true
   },
   "files": {
-    "baseUrl": "https://patch.example.invalid/swgreturns/files/",
-    "fileManifestUrl": "https://patch.example.invalid/swgreturns/files.json"
+    "baseUrl": "https://patch.swgreturns.com/files/",
+    "fileManifestUrl": "https://patch.swgreturns.com/files.json"
   },
   "auth": {
-    "mode": "none"
+    "mode": "none",
+    "registerUrl": "https://swgreturns.com"
   }
 }

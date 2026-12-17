@@ -2,10 +2,10 @@
   "manifestVersion": 1,
   "serverId": "reckoning",
   "name": "SWG Reckoning",
-  "description": "Pre-CU server focused on a balanced, polished classic experience. [Patch URLs pending operator claim via PR.] [Login host unverified (community convention) \u2014 operator: confirm via PR.]",
+  "description": "Pre-CU SWGEmu server focused on a balanced, polished classic experience with an active PvP community. Discord verification required to access the launcher download. Requires an original SWG disc set.",
   "era": "Pre-CU",
   "website": "https://swgreckoning.org",
-  "discord": "https://discord.com/invite/NgSWaU7V",
+  "discord": "https://discord.gg/NgSWaU7V",
   "login": {
     "host": "login.swgreckoning.org",
     "port": 44453
@@ -16,11 +16,12 @@
     "allowMultiInstance": true
   },
   "files": {
-    "baseUrl": "https://patch.example.invalid/reckoning/files/",
-    "fileManifestUrl": "https://patch.example.invalid/reckoning/files.json"
+    "baseUrl": "https://patch.swgreckoning.org/files/",
+    "fileManifestUrl": "https://patch.swgreckoning.org/files.json"
   },
   "auth": {
-    "mode": "none"
+    "mode": "none",
+    "registerUrl": "https://swgreckoning.org/ucp.php?mode=register"
   },
   "newsUrl": "https://swgreckoning.org/feed/"
 }

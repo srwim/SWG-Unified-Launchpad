@@ -13,6 +13,7 @@ Create a `manifest.json` at a stable HTTPS URL you control (your patch server, y
   "name": "Your Server Name",
   "description": "One or two sentences shown in the server list.",
   "era": "Pre-CU",
+  "engine": "Core3",
   "website": "https://yourserver.org",
   "discord": "https://discord.gg/yourserver",
   "bannerUrl": "https://patch.yourserver.org/banner.png",
@@ -48,7 +49,9 @@ The launcher shows an Account dialog, stores credentials DPAPI-encrypted on the 
 
 Already listed as a default? The Launchpad ships with a stub entry for every active project from the community server list. Find yours in `registry/manifests/`, fill in your real login host/port and patch URLs, and open a PR to claim it.
 
-Optional but recommended: `statusUrl` powers the live player count on your server card. Point it at anything that returns your population:  SWGEmu-style status XML (any element with a `connected`/`count` attribute or named `online`/`population`/`users`) or plain JSON like `{ "online": 142 }`. `newsUrl` (RSS or Atom) shows your latest headline on the card. Both fail silently if unreachable:  they never block patching.
+`engine` is your server type: `Core3` (SWGEmu-based), `SOE` (original SOE source), `Holocore`, or `Other`; it shows in the r/swg population table.
+
+Optional but recommended: `statusUrl` powers the live player count on your server card. Point it at anything that returns your population:  SWGEmu-style status XML (any element with a `connected`/`count` attribute or named `online`/`population`/`users`) or plain JSON like `{ "online": 142 }`, or `host:port` for an SWGEmu (Core3) status server (the launcher connects to it directly). The same number feeds the live population table in the r/swg sidebar, refreshed every 15 minutes. Add a peak too if you have one (SWGEmu's `<max>`, or JSON `"peak"`/`"max"`) and it shows beside your count. Servers without a `statusUrl` are listed as not reporting. Not in the launcher, or want an SWGEmu status port instead? See [POPULATION_TRACKING.md](POPULATION_TRACKING.md). `newsUrl` (RSS or Atom) shows your latest headline on the card. Both fail silently if unreachable:  they never block patching.
 
 ## 2. Host your file manifest
 

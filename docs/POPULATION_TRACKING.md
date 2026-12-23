@@ -15,7 +15,14 @@ separate table below.
 - **accounts**: distinct accounts with at least one character online right now
 - **characters**: characters online right now, AFK included
 
-Both are live counts, not registration totals.
+Only live, in-game counts are allowed. Don't send:
+
+- Discord members, online or total
+- registered accounts or characters created
+- unique logins over a day, week or month
+- estimates, or numbers typed in by hand
+
+Moderators check submissions against this and remove listings that break it.
 
 ### SWGEmu (Core3) servers
 
@@ -72,6 +79,9 @@ Rules: https only (or a host:port for SWGEmu), a public address, and an
 answer within 10 seconds.
 
 ## 2. Submit it on Reddit
+
+> **Not open yet.** The form goes live on r/swg once Reddit
+> finishes approving the app. You can set up your status address now.
 
 1. Go to r/swg.
 2. Open the subreddit menu (the `...` button near the community name; in

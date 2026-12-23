@@ -26,4 +26,4 @@ Patch `baseUrl`/`fileManifestUrl` follow each server's domain convention (`patch
 
 ## Maintenance
 
-To claim or correct an entry: edit `registry/manifests/<serverId>.json`, remove the bracketed flags from the description, and open a PR. The bundled copy inside the launcher updates at the next release; the live registry updates immediately.
+These entries are now unlisted (`registry/unlisted/`). To list or correct your server, submit it on r/swg; see [SERVER_SUBMISSION.md](SERVER_SUBMISSION.md).

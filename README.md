@@ -2,7 +2,7 @@
 
 One launcher for every Star Wars Galaxies server. Built for the r/swg community to unify a player base scattered across per-server launchers.
 
-Server operators host two small JSON files (a server manifest and a file manifest); players get a single launcher with a moderated server list where each server installs into its own isolated game folder with the full capability of its original launcher:  hash-verified patching, login redirection, per-server settings, live online status and player counts, news headlines, and multi-instance play. Players can also add any unlisted server themselves by pasting its manifest URL ("Add server" button).
+Server operators submit their server through a form on r/swg and keep hosting their own patch files; players get a single launcher with a moderated server list where each server installs into its own isolated game folder with the full capability of its original launcher:  hash-verified patching, login redirection, per-server settings, live online status and player counts, news headlines, and multi-instance play. Players can also add any unlisted server themselves by pasting its manifest URL ("Add server" button).
 
 ## How it fits together
 
@@ -41,7 +41,7 @@ tools\generate_file_manifest.py   operators run this to publish a patch
 
 ## Default servers and branding
 
-The launcher ships with every active project from the community server list (SWGEmu Finalizer, Awakening, Stardust, Empire in Flames, Infinity, mySWG, Reckoning, Sunrunner II, Attack of the Clones, A New Hope, Flurry, SWGReturns, EisleyEmu, CUEmu, Project SWG, SWG Legends, Restoration III) as registry stubs in `registry/manifests/`. Stub entries carry real names, eras, websites, and Discords; operators claim theirs by filling in login host/port and patch URLs via PR. The registry is bundled into the app as an offline fallback, so the full roster shows even before the GitHub registry goes live.
+The server list starts empty: a server appears once its owner submits it on r/swg and the moderators approve it (see [docs/SERVER_SUBMISSION.md](docs/SERVER_SUBMISSION.md)). Research on 18 known community servers is kept in `registry/unlisted/`, which the launcher ignores. The registry is also bundled into the app as an offline fallback.
 
 Servers with launcher accounts (Legends-style) get an Account dialog: credentials are DPAPI-encrypted per server, validated against the server's login API when offered, and injected via `{username}`/`{password}` argument placeholders.
 

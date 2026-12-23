@@ -122,7 +122,7 @@
                                         <Border Background="#FF14324A" CornerRadius="3" Padding="6,1" Margin="6,0,0,0"
                                                 VerticalAlignment="Center"
                                                 Visibility="{Binding HasOverride, Converter={StaticResource BoolToVis}}"
-                                                ToolTip="You've edited this server's details on this PC. Click ✎ to change or reset.">
+                                                ToolTip="You've edited this server's details on this PC, so updates from its owner won't reach you. To get them again, click ✎, then Reset to published.">
                                             <TextBlock Text="edited" FontSize="11"
                                                        Foreground="#FF7FB8E8"/>
                                         </Border>

@@ -22,7 +22,7 @@ SERVER_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 HOST_PORT_RE = re.compile(r"^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+:([1-9]\d{0,4})$")
 ERAS = {"Pre-CU", "CU", "NGE"}
-ENGINES = {"Core3", "SOE", "Holocore", "Other"}
+ENGINES = {"Core3", "Source", "Holocore", "Other"}
 FORMATS = {"required2", "roc", "swglegends"}
 # ponytail: browser UA prefix — some patch hosts sit behind Cloudflare rules
 # that reject bare product tokens (mirrors RegistryClient.cs).

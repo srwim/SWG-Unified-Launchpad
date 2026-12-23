@@ -1,12 +1,12 @@
 <Window x:Class="SwgLaunchpad.App.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Game Settings" Height="320" Width="420"
-        Background="{StaticResource BgBrush}"
+        Title="Game Settings" Width="440" SizeToContent="Height"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13" UseLayoutRounding="True"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
-    <StackPanel Margin="16">
-        <TextBlock x:Name="HeaderText" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"
-                   Foreground="{StaticResource GoldBrush}"/>
+    <StackPanel Margin="24">
+        <TextBlock x:Name="HeaderText" Style="{StaticResource Heading}" Margin="0,0,0,12"/>
 
         <TextBlock Text="Resolution" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4"/>
         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
@@ -19,7 +19,7 @@
         <CheckBox x:Name="SkipIntroBox" Content="Skip intro movies" Margin="0,0,0,16"/>
 
         <TextBlock Text="Settings are per-server; other servers are unaffected."
-                   Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,0,0,12"/>
+                   Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,0,0,12"/>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="Cancel" Click="OnCancel"/>

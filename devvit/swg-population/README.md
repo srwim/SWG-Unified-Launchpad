@@ -6,7 +6,7 @@ r/swg sidebar, and gives server owners a simple form to add their server.
 ## What it does
 
 **For players:** a "Live Server Population" box in the subreddit sidebar
-lists each server, its type (Core3, SOE, Holocore or Other), how many
+lists each server, its type (Core3, Source, Holocore or Other), how many
 players are online now, and the peak since the server last restarted. The
 same table is kept on the wiki page `/wiki/population`. Numbers refresh
 every 15 minutes and are reported by the servers themselves.

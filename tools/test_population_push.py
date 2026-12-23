@@ -109,17 +109,21 @@ class FetchStatus(unittest.TestCase):
 
 
 class Merge(unittest.TestCase):
+    def test_old_engine_name_from_the_published_app(self):
+        subs = pp.rename_soe([{"engine": "SOE"}, {"engine": "Core3"}, {}])
+        self.assertEqual(subs, [{"engine": "Source"}, {"engine": "Core3"}, {}])
+
     def test_fills_registry_server_and_adds_new_ones(self):
         rows = [{"name": "Resto", "website": "https://www.swgr.org", "statusUrl": None}]
         subs = [
             {"id": "resto", "name": "Restoration", "website": "https://swgr.org/", "status": "login.swgr.org:44455",
-             "state": "approved", "engine": "SOE"},
+             "state": "approved", "engine": "Source"},
             {"id": "newbie", "name": "Newbie", "website": "https://newbie.gg", "status": "https://newbie.gg/s.json", "state": "approved"},
             {"id": "wip", "name": "WIP", "website": "https://wip.gg", "status": "https://wip.gg/s.json", "state": "pending"},
             {"id": "bad", "name": "Bad", "state": "approved"},
         ]
         rows, pending = merge(rows, subs)
-        self.assertEqual(rows[0], {"name": "Resto", "website": "https://www.swgr.org", "engine": "SOE",
+        self.assertEqual(rows[0], {"name": "Resto", "website": "https://www.swgr.org", "engine": "Source",
                                    "statusUrl": "login.swgr.org:44455", "id": "resto"})
         self.assertEqual([r["name"] for r in rows], ["Resto", "Newbie"])
         self.assertEqual(pending, [{"id": "wip", "name": "WIP", "statusUrl": "https://wip.gg/s.json"}])
@@ -134,13 +138,13 @@ class Render(unittest.TestCase):
             row("Unstated", online=520),
             row("Down", error="timed out"),
             row("Small", accounts=186, characters=440, engine="Core3"),
-            row("Big|Server", accounts=1372, engine="SOE") | {"website": "https://big.example"},
+            row("Big|Server", accounts=1372, engine="Source") | {"website": "https://big.example"},
             {"name": "Zeta", "website": None, "statusUrl": None},
             {"name": "alpha", "website": None, "statusUrl": None},
         ]
         body = render(rows, NOW).splitlines()
         self.assertEqual(body[2], "Server | Type | Accounts | Characters")
-        self.assertEqual(body[4], "[BigServer](https://big.example) | SOE | 1,372 | –")
+        self.assertEqual(body[4], "[BigServer](https://big.example) | Source | 1,372 | –")
         self.assertEqual(body[5], "Small | Core3 | 186 | 440")
         self.assertTrue(body[7].startswith("**Accounts not reported**"))
         self.assertEqual(body[9], "Server | Type | Characters | Peak")

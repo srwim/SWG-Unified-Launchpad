@@ -41,7 +41,7 @@ export const LAUNCHER_KEYS = [
 /** The four a new server needs before the launcher can patch and start it. */
 export const LAUNCHER_REQUIRED = ['login', 'executable', 'patchManifest', 'patchBase'] as const
 
-export const ENGINES = ['Core3', 'SOE', 'Holocore', 'Other'] as const
+export const ENGINES = ['Core3', 'Source', 'Holocore', 'Other'] as const
 export type Engine = (typeof ENGINES)[number]
 
 export type Fields = Pick<Entry, 'id' | 'name' | 'website' | 'status' | 'engine' | 'contact' | 'launcher'>
@@ -128,7 +128,7 @@ export function parseSubmission(v: Record<string, unknown>): Fields | {error: st
   if (!hostPort(status) && !httpsUrl(status))
     return {error: 'Status address must be an https:// URL, or host:port for an SWGEmu status server (e.g. login.myserver.com:44455).'}
   const engine = pick(v.engine) as Engine
-  if (!ENGINES.includes(engine)) return {error: 'Server type: pick Core3, SOE, Holocore or Other.'}
+  if (!ENGINES.includes(engine)) return {error: 'Server type: pick Core3, Source, Holocore or Other.'}
   if (contact.length > 100) return {error: 'Contact: 100 characters max.'}
   if (v.owner !== true) return {error: 'Please confirm you run this server.'}
   const launcher = parseLauncher(v)

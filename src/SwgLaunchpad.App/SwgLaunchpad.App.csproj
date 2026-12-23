@@ -25,10 +25,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\banner.png" />
-    <Resource Include="Assets\galaxy.png" />
     <Resource Include="Assets\logo.png" />
-    <Resource Include="Assets\background.png" />
+    <Resource Include="Assets\background.jpg" />
+    <Resource Include="Assets\Fonts\*.ttf" />
     <Resource Include="Assets\icon.ico" />
   </ItemGroup>
 

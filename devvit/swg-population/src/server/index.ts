@@ -97,7 +97,7 @@ const SUBMIT_FORM: Form = {
       required: true,
       options: [
         {label: 'Core3 (SWGEmu-based)', value: 'Core3'},
-        {label: 'SOE (based on the original SOE source)', value: 'SOE'},
+        {label: 'Source (based on the original SOE source)', value: 'Source'},
         {label: 'Holocore (ProjectSWG)', value: 'Holocore'},
         {label: 'Other', value: 'Other'},
       ],

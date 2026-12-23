@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using SwgLaunchpad.App.ViewModels;
@@ -40,6 +42,16 @@ public partial class MainWindow : Window
                 _vm.Settings.Save(_vm.SettingsFile);
             }
         };
+    }
+
+    /// <summary>Open the card's menu on a normal click (WPF only opens it on right click).</summary>
+    private void OnMore(object sender, RoutedEventArgs e)
+    {
+        var button = (Button)sender;
+        button.ContextMenu.DataContext = button.DataContext;
+        button.ContextMenu.PlacementTarget = button;
+        button.ContextMenu.Placement = PlacementMode.Bottom;
+        button.ContextMenu.IsOpen = true;
     }
 
     private void OnBrowseBaseClient(object sender, RoutedEventArgs e)

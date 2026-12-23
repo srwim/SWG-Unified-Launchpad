@@ -76,10 +76,13 @@ public sealed class ServerViewModel : ViewModelBase
 
     public string Name => Manifest.Name;
     public string Era => Manifest.Era;
+    /// <summary>"Pre-CU · Core3"; skips whatever the manifest leaves out.</summary>
+    public string TypeText => string.Join("  ·  ", new[] { Manifest.Era, Manifest.Engine }.Where(s => !string.IsNullOrWhiteSpace(s)));
+    /// <summary>Stands in for a missing banner.</summary>
+    public string Monogram => Name.Trim() is { Length: > 0 } n ? n[..1].ToUpperInvariant() : "";
     public string Description => Manifest.Description;
     public string ServerDir => _paths.ServerDir(Manifest.ServerId);
     public bool IsInstalled => _folderService.IsInstalled(ServerDir, Manifest.Client.Executable);
-    public string InstallButtonText => IsInstalled ? "Update" : "Install";
 
     private string _status;
     public string Status { get => _status; set => Set(ref _status, value); }
@@ -198,7 +201,6 @@ public sealed class ServerViewModel : ViewModelBase
             await _installer.InstallOrUpdateAsync(Manifest, verifyAll, progress, status, _cts.Token);
             Progress = 100;
             Raise(nameof(IsInstalled));
-            Raise(nameof(InstallButtonText));
         }
         catch (OperationCanceledException)
         {

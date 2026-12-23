@@ -76,7 +76,7 @@ public sealed class MainViewModel : ViewModelBase
     public RelayCommand RestoreHiddenCommand { get; }
 
     public string LauncherVersionLabel =>
-        $"Launcher v{UpdateService.CurrentVersion()}  ·  r/swg community project";
+        $"v{UpdateService.CurrentVersion()}";
 
     public async Task LoadAsync()
     {

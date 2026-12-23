@@ -44,7 +44,7 @@ HOST_PORT_RE = re.compile(r"^([A-Za-z0-9.-]+):(\d{1,5})$")
 # Characters that could break the table or inject markdown; names are user-supplied.
 UNSAFE = re.compile(r"[\[\]|*_~^`\\<>#\r\n]")
 SAFE_URL = re.compile(r"^https://[^\s()\[\]<>]+$")
-ENGINES = ("Core3", "SOE", "Holocore", "Other")  # "engine" in manifests and the form
+ENGINES = ("Core3", "Source", "Holocore", "Other")  # "engine" in manifests and the form
 
 
 # ---------- parsing ----------
@@ -208,6 +208,15 @@ def load_registry():
     return out
 
 
+def rename_soe(submissions):
+    """The published Devvit app (0.0.3) still sends "SOE", the old name for "Source".
+    ponytail: delete once a version with the new form option is installed everywhere."""
+    for s in submissions:
+        if s.get("engine") == "SOE":
+            s["engine"] = "Source"
+    return submissions
+
+
 def merge(rows, submissions):
     """Fold form submissions into the registry rows.
 
@@ -309,7 +318,7 @@ def devvit(path, payload):
 
 def main():
     dry = "--dry-run" in sys.argv
-    submissions = [] if dry else (devvit("servers", {}) or {}).get("servers", [])
+    submissions = [] if dry else rename_soe((devvit("servers", {}) or {}).get("servers", []))
     rows, pending = merge(load_registry(), submissions)
 
     targets = [r for r in rows + pending if r.get("statusUrl")]

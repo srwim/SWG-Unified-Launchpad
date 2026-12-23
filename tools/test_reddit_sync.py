@@ -91,7 +91,7 @@ class Plan(unittest.TestCase):
         self.assertEqual(m["statusUrl"], "login.newbie.gg:44455")
         self.assertEqual(m["engine"], "Core3")
         self.assertEqual(rs.validation_errors("x", {**m, "engine": "NGE"})[-1], "engine must be one of "
-                         "['Core3', 'Holocore', 'Other', 'SOE'], got 'NGE'")
+                         "['Core3', 'Holocore', 'Other', 'Source'], got 'NGE'")
         self.assertEqual(files["registry/registry.json"]["servers"][-1]["serverId"], "newbie")
 
     def test_existing_server_matched_by_website_keeps_other_fields(self):

@@ -87,7 +87,7 @@ answer within 10 seconds.
 2. Open the subreddit menu (the `...` button near the community name; in
    the Reddit app, the `...` in the top bar).
 3. Choose **Add your server to the population tracker** and fill in the form. Pick your server type:
-   **Core3** (SWGEmu-based), **SOE** (built on the original SOE source),
+   **Core3** (SWGEmu-based), **Source** (built on the original SOE source),
    **Holocore**, or **Other**; it's shown in its own column.
 
 Within 15 minutes we test your status address and send you a Reddit message:

@@ -15,7 +15,7 @@ public sealed class ServerManifest
     [JsonPropertyName("name")] public string Name { get; set; } = "";
     [JsonPropertyName("description")] public string Description { get; set; } = "";
     [JsonPropertyName("era")] public string Era { get; set; } = "";
-    /// <summary>Server engine: "Core3" (SWGEmu), "SOE" (original source), "Holocore", or "Other".</summary>
+    /// <summary>Server engine: "Core3" (SWGEmu), "Source" (original SOE source), "Holocore", or "Other".</summary>
     [JsonPropertyName("engine")] public string? Engine { get; set; }
     [JsonPropertyName("website")] public string? Website { get; set; }
     [JsonPropertyName("discord")] public string? Discord { get; set; }

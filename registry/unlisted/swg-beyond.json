@@ -4,7 +4,7 @@
   "name": "SWG Beyond",
   "description": "Veteran-friendly NGE server running since 2019 with a structured weekly event calendar (Mustafar Monday, Tusken Tuesday), Challenge Mode encounters that scale beyond the original NGE Heroics, and an active Jedi system in development. Celebrating 7 years in 2026.",
   "era": "NGE",
-  "engine": "SOE",
+  "engine": "Source",
   "website": "https://swgbeyond.com",
   "discord": "https://discord.gg/ycuQZqA",
   "bannerUrl": "https://swgbeyond.com/banner.png",

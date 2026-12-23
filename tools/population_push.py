@@ -14,8 +14,10 @@ Servers come from two places:
 Pushing needs DEVVIT_ENDPOINT (the app's /external/ base URL, ending in a slash)
 and DEVVIT_TOKEN (a managed token from the app's Developer Settings).
 
-Parsing mirrors SwgLaunchpad.Core/Services/PopulationService.cs so a number
-shown in the launcher and on the subreddit always agree.
+Accounts and characters are different units (one account can have several
+characters online), so they are never ranked against each other or converted.
+"online" is still parsed like SwgLaunchpad.Core/Services/PopulationService.cs,
+which is all the launcher reads.
 """
 import ipaddress
 import json
@@ -73,30 +75,44 @@ def _find_json(el, keys):
 
 
 def parse_status(body):
-    """Return (online, peak) from a status document; either may be None."""
+    """Return {accounts, characters, online, peak}; any may be None.
+    "online" is a count whose unit the server doesn't state."""
+    out = dict.fromkeys(("accounts", "characters", "online", "peak"))
     body = body.lstrip()
     if body.startswith(("{", "[")):
         try:
             doc = json.loads(body)
         except ValueError:
-            return None, None
-        return _find_json(doc, ONLINE_KEYS), _find_json(doc, PEAK_KEYS)
+            return out
+        if isinstance(doc, dict):
+            # Top level only: a nested "accounts" is as likely to be a registration total.
+            for k in ("accounts", "characters"):
+                if not isinstance(doc.get(k), bool):
+                    out[k] = _count(doc.get(k))
+        out.update(online=_find_json(doc, ONLINE_KEYS), peak=_find_json(doc, PEAK_KEYS))
+        return out
     try:
         root = ET.fromstring(body)
     except ET.ParseError:
-        return None, None
-    online = peak = None
+        return out
+    # Core3's StatusServer: <connected> is one per logged-in character, AFK included.
+    unit = "characters" if root.tag.split("}")[-1].lower() == "zoneserver" else "online"
     for el in root.iter():
         name = el.tag.split("}")[-1].lower()
-        if online is None and name in ONLINE_KEYS:
+        if out[unit] is None and name in ONLINE_KEYS:
             raw = el.get("connected") or el.get("count")
             # Only leaf text: SWGEmu's <users> wraps <connected>/<cap>/<max>.
             if raw is None and len(el) == 0:
                 raw = el.text
-            online = _count(raw)
-        elif peak is None and name == "max":  # SWGEmu: max online since restart
-            peak = _count(el.text)
-    return online, peak
+            out[unit] = _count(raw)
+        elif out["peak"] is None and name == "max":  # SWGEmu: max online since restart
+            out["peak"] = _count(el.text)
+    return out
+
+
+def headline(r):
+    """The one number to report back to the owner: accounts if we have them."""
+    return next((r[k] for k in ("accounts", "characters", "online") if r.get(k) is not None), None)
 
 
 # ---------- fetching ----------
@@ -153,7 +169,7 @@ def _read_port(host, port):
 
 
 def fetch_status(address):
-    """Return (online, peak, error). address is an https URL or host:port."""
+    """Return (counts, error). address is an https URL or host:port; counts is {} on error."""
     try:
         if m := HOST_PORT_RE.match(address):
             port = int(m[2])
@@ -163,11 +179,15 @@ def fetch_status(address):
         else:
             body = _read_url(address)
     except Exception as e:
-        return None, None, str(e)[:200] or type(e).__name__
-    online, peak = parse_status(body)
-    if online is None:
-        return None, None, "connected, but found no player count in the response"
-    return online, peak, None
+        return {}, str(e)[:200] or type(e).__name__
+    counts = parse_status(body)
+    if headline(counts) is None:
+        return {}, "connected, but found no player count in the response"
+    accounts = counts["accounts"]
+    characters = counts["characters"] if counts["characters"] is not None else counts["online"]
+    if accounts is not None and characters is not None and accounts > characters:
+        return {}, "accounts is higher than characters; both must count who is online right now"
+    return counts, None
 
 
 # ---------- data ----------
@@ -218,28 +238,55 @@ def _cell(text):
 
 
 def render(rows, now):
-    """rows: [{name, website, statusUrl, online, peak}] -> sidebar markdown."""
+    """rows: [{name, website, statusUrl, accounts, characters, online, peak}] -> sidebar markdown.
+    Servers that report accounts are ranked by them; the rest get their own table."""
     def link(r):
         name = _cell(r["name"])
         site = r.get("website") or ""
         return f"[{name}]({site})" if SAFE_URL.match(site) else name
 
-    reporting = [r for r in rows if r.get("statusUrl")]
-    silent = sorted((r for r in rows if not r.get("statusUrl")), key=lambda r: r["name"].lower())
-    reporting.sort(key=lambda r: (r.get("online") is None, -(r.get("online") or 0), r["name"].lower()))
+    def num(n):
+        return "–" if n is None else f"{n:,}"
 
-    lines = ["**Live server population**", "", "Server | Type | Online | Peak", ":--|:--|--:|--:"]
-    for r in reporting:
-        engine = r.get("engine") if r.get("engine") in ENGINES else "–"
-        online = "no response" if r.get("online") is None else f"{r['online']:,}"
-        peak = "–" if r.get("peak") is None else f"{r['peak']:,}"
-        lines.append(f"{link(r)} | {engine} | {online} | {peak}")
-    if not reporting:
-        lines.append("No servers reporting yet | | |")
+    def engine(r):
+        return r.get("engine") if r.get("engine") in ENGINES else "–"
+
+    def names(rs):
+        return ", ".join(link(r) for r in sorted(rs, key=lambda r: r["name"].lower()))
+
+    def ranked(rs):
+        return sorted(rs, key=lambda r: (-headline(r), r["name"].lower()))
+
+    tracked = [r for r in rows if r.get("statusUrl")]
+    counted = [r for r in tracked if headline(r) is not None]
+    by_account = ranked(r for r in counted if r.get("accounts") is not None)
+    other = ranked(r for r in counted if r.get("accounts") is None)
+    down = [r for r in tracked if headline(r) is None]
+    silent = [r for r in rows if not r.get("statusUrl")]
+
+    lines = ["**Live server population**"]
+    if by_account:
+        lines += ["", "Server | Type | Accounts | Characters", ":--|:--|--:|--:"]
+        for r in by_account:
+            chars = r["characters"] if r.get("characters") is not None else r.get("online")
+            lines.append(f"{link(r)} | {engine(r)} | {num(r['accounts'])} | {num(chars)}")
+    if other:
+        lines += ["", "**Accounts not reported** (don't compare with the accounts above)" if by_account
+                  else "**Accounts not reported**",
+                  "", "Server | Type | Characters | Peak", ":--|:--|--:|--:"]
+        for r in other:
+            mark = "†" if r.get("characters") is None else ""
+            lines.append(f"{link(r)} | {engine(r)} | {num(headline(r))}{mark} | {num(r.get('peak'))}")
+        if any(r.get("characters") is None for r in other):
+            lines += ["", "† server doesn't say if this is accounts or characters"]
+    if not counted:
+        lines += ["", "No servers reporting yet"]
+    if down:
+        lines += ["", "No response: " + names(down)]
     if silent:
-        lines += ["", "Not reporting: " + ", ".join(link(r) for r in silent)]
+        lines += ["", "Not reporting: " + names(silent)]
     lines += ["", f"[Add your server]({GUIDE_URL}) · "
-                  f"^(updated {now:%H:%M} UTC; self-reported; peak usually since last restart)"]
+                  f"^(updated {now:%H:%M} UTC; self-reported; one player can have several characters or accounts online)"]
     return "\n".join(lines)
 
 
@@ -267,8 +314,8 @@ def main():
 
     targets = [r for r in rows + pending if r.get("statusUrl")]
     with ThreadPoolExecutor(8) as pool:
-        for r, (online, peak, error) in zip(targets, pool.map(fetch_status, (t["statusUrl"] for t in targets))):
-            r.update(online=online, peak=peak, error=error)
+        for r, (counts, error) in zip(targets, pool.map(fetch_status, (t["statusUrl"] for t in targets))):
+            r.update(counts, error=error)
             if error:
                 print(f"  {r['name']}: {error}", file=sys.stderr)
 
@@ -277,7 +324,9 @@ def main():
         sys.exit(f"rendered table is {len(md)} chars; over the {MAX_MARKDOWN} cap")
     print(md)
     if not dry:
-        checks = {t["id"]: {"online": t["online"], "peak": t["peak"], "error": t["error"]}
+        # The peak's unit is unknown once accounts are the headline, so leave it out.
+        checks = {t["id"]: {"online": headline(t), "error": t["error"],
+                            "peak": t.get("peak") if t.get("accounts") is None else None}
                   for t in targets if t.get("id")}
         try:  # registry PRs are a bonus; never let them block the sidebar
             import reddit_sync

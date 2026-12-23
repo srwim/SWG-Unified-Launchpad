@@ -159,13 +159,12 @@ public sealed class ServerViewModel : ViewModelBase
     {
         OnlineState = ServerOnlineState.Checking;
         var pingTask = ServerStatusService.CheckAsync(Manifest.Login.Host, Manifest.Login.Port);
-        var popTask = _populationService.GetPopulationAsync(Manifest.StatusUrl);
+        var popTask = _populationService.GetAsync(Manifest.StatusUrl);
         var newsTask = _newsService.GetLatestAsync(Manifest.NewsUrl);
 
         OnlineState = await pingTask;
 
-        var pop = await popTask;
-        PopulationText = pop is int n ? $"{n:N0} online" : "";
+        PopulationText = (await popTask)?.ToString() ?? "";
 
         var news = await newsTask;
         NewsHeadline = news is null ? null : $"News: {news.Title}";

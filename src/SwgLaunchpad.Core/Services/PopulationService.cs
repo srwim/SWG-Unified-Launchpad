@@ -7,16 +7,42 @@ using SwgLaunchpad.Core.Models;
 namespace SwgLaunchpad.Core.Services;
 
 /// <summary>
+/// One status reading. Accounts and characters are different units (one account
+/// can have several characters online), so they are never converted.
+/// Online is a count whose unit the server doesn't state.
+/// </summary>
+public sealed record Population(int? Accounts, int? Characters, int? Online)
+{
+    /// <summary>The one number to use when only one fits: accounts if known.</summary>
+    public int? Headline => Accounts ?? Characters ?? Online;
+
+    /// <summary>Card text; always names the unit when the server states it.</summary>
+    public override string ToString() => this switch
+    {
+        { Accounts: int a, Characters: int c } => $"{Unit(a, "account")} online ({Unit(c, "character")})",
+        { Accounts: int a } => $"{Unit(a, "account")} online",
+        { Characters: int c } => $"{Unit(c, "character")} online",
+        { Online: int n } => $"{n:N0} online",
+        _ => "",
+    };
+
+    private static string Unit(int n, string word) => $"{n:N0} {word}{(n == 1 ? "" : "s")}";
+}
+
+/// <summary>
 /// Reads a server's player count from its optional statusUrl. Understands the
 /// two formats in the wild: SWGEmu-style status XML and simple JSON.
 ///
 ///   XML:  &lt;zoneServer&gt;...&lt;users connected="142"/&gt;...&lt;/zoneServer&gt;
 ///         (any element named "users" with a "connected" attribute, or an
 ///          element/attribute named "online"/"population")
-///   JSON: { "online": 142 }  or  { "population": 142 }  or  { "users": 142 }
+///   JSON: { "accounts": 186, "characters": 440 }, or a count with no stated
+///         unit: { "online": 142 }, { "population": 142 }, { "users": 142 }
 ///
 /// statusUrl may also be "host:port": an SWGEmu (Core3) status server, which
-/// writes its status XML to any TCP client and hangs up.
+/// writes its status XML to any TCP client and hangs up. It counts characters.
+///
+/// Rules match tools/population_push.py, which feeds the r/swg table.
 /// </summary>
 public sealed class PopulationService
 {
@@ -28,22 +54,33 @@ public sealed class PopulationService
         _http.DefaultRequestHeaders.UserAgent.ParseAdd("SwgLaunchpad/1.0");
     }
 
-    public async Task<int?> GetPopulationAsync(string? statusUrl, CancellationToken ct = default)
+    /// <summary>Just the headline number; see <see cref="GetAsync"/> for the unit.</summary>
+    public async Task<int?> GetPopulationAsync(string? statusUrl, CancellationToken ct = default) =>
+        (await GetAsync(statusUrl, ct))?.Headline;
+
+    public async Task<Population?> GetAsync(string? statusUrl, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(statusUrl)) return null;
         try
         {
-            var body = (ServerManifest.TryParseStatusHostPort(statusUrl, out var host, out var port)
+            return Parse(ServerManifest.TryParseStatusHostPort(statusUrl, out var host, out var port)
                 ? await ReadStatusPortAsync(host, port, ct)
-                : await _http.GetStringAsync(statusUrl, ct)).TrimStart();
-            return body.StartsWith('{') || body.StartsWith('[')
-                ? ParseJson(body)
-                : ParseXml(body);
+                : await _http.GetStringAsync(statusUrl, ct));
         }
         catch
         {
             return null;
         }
+    }
+
+    /// <summary>Null when there is no usable count.</summary>
+    public static Population? Parse(string body)
+    {
+        body = body.TrimStart();
+        var p = body.StartsWith('{') || body.StartsWith('[') ? ParseJson(body) : ParseXml(body);
+        if (p?.Headline is null) return null;
+        // More accounts than characters means registration totals, not who is online.
+        return p.Accounts > (p.Characters ?? p.Online) ? null : p;
     }
 
     private static async Task<string> ReadStatusPortAsync(string host, int port, CancellationToken ct)
@@ -61,7 +98,7 @@ public sealed class PopulationService
         return text.ToString();
     }
 
-    private static int? ParseXml(string xml)
+    private static Population? ParseXml(string xml)
     {
         try
         {
@@ -71,9 +108,14 @@ public sealed class PopulationService
                 var name = el.Name.LocalName.ToLowerInvariant();
                 if (name is "users" or "online" or "population" or "connected")
                 {
-                    var attr = el.Attribute("connected")?.Value ?? el.Attribute("count")?.Value;
-                    var text = attr ?? el.Value;
-                    if (int.TryParse(text.Trim(), out var n) && n >= 0) return n;
+                    var text = el.Attribute("connected")?.Value ?? el.Attribute("count")?.Value
+                        // Only leaf text: SWGEmu's <users> wraps <connected>/<cap>/<max>.
+                        ?? (el.HasElements ? "" : el.Value);
+                    if (!int.TryParse(text.Trim(), out var n) || n < 0) continue;
+                    // Core3's <connected> is one per logged-in character, AFK included.
+                    return doc.Root!.Name.LocalName.Equals("zoneServer", StringComparison.OrdinalIgnoreCase)
+                        ? new Population(null, n, null)
+                        : new Population(null, null, n);
                 }
             }
         }
@@ -81,12 +123,16 @@ public sealed class PopulationService
         return null;
     }
 
-    private static int? ParseJson(string json)
+    private static Population? ParseJson(string json)
     {
         try
         {
             using var doc = JsonDocument.Parse(json);
-            return FindPopulation(doc.RootElement);
+            var root = doc.RootElement;
+            // Top level only: a nested "accounts" is as likely to be a registration total.
+            int? Top(string key) => root.ValueKind == JsonValueKind.Object
+                && root.TryGetProperty(key, out var prop) ? AsCount(prop) : null;
+            return new Population(Top("accounts"), Top("characters"), FindPopulation(root));
         }
         catch { /* not parseable */ }
         return null;

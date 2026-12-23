@@ -5,30 +5,68 @@ about two minutes and no account anywhere except Reddit.
 
 ## 1. Have a status address
 
-You need one of these, reachable from the internet:
+The table ranks servers by **accounts online**. Characters online are shown
+beside them, but are never used to rank: one player can have several
+characters logged in, and each server allows a different number.
 
-**SWGEmu (Core3) servers:** you already have one. Core3's status server
-listens on port **44455** by default. Make sure that port is open in your
-firewall, and submit `your.login.host:44455`. We read the current count and
-the peak since last restart from it.
+Report both if you can. Servers that don't report accounts are listed in a
+separate table below.
 
-**Everyone else (SWG Source, Holocore, custom):** publish a small JSON file
-over https that your server or a cron job keeps current:
+- **accounts**: distinct accounts with at least one character online right now
+- **characters**: characters online right now, AFK included
 
-```json
-{ "online": 142, "peak": 310 }
-```
+Both are live counts, not registration totals.
 
-`peak` is optional. Nested JSON works too: we use the first `online`,
-`population`, `users` or `connected` number we find. XML with a
-`<connected>` or `<online>` element also works.
+### SWGEmu (Core3) servers
 
-Example cron job (every 5 minutes, MySQL/MariaDB; adjust the query to your
-schema):
+**Quickest:** Core3's status server listens on port **44455** by default.
+Make sure that port is open in your firewall, and submit
+`your.login.host:44455`. It only reports characters, so you'll be in the
+"accounts not reported" table.
+
+**To be ranked by accounts:** Core3 already counts them, and writes them to
+`log/who.json` on every login and logout, and every 5 minutes. Save this
+script on your server, set the two paths, and run it from cron every minute
+(needs `jq`):
 
 ```sh
-*/5 * * * * mysql -N -e "SELECT JSON_OBJECT('online', COUNT(*)) FROM sessions WHERE active=1" game > /var/www/html/status.json
+#!/bin/sh
+who=/path/to/Core3/MMOCoreORB/bin/log/who.json
+out=/var/www/html/status.json
+# Core3 refreshes who.json every 5 minutes; if it's older, the server is down.
+if [ -n "$(find "$who" -mmin -10 2>/dev/null)" ]; then
+  jq -c '{online: .countPlayers, accounts: .countAccounts, characters: .countPlayers}' "$who" > "$out.tmp" && mv "$out.tmp" "$out"
+else
+  rm -f "$out"
+fi
 ```
+
+Then submit the https address of `status.json`.
+
+> **Never publish `who.json` itself.** It contains your players' IP
+> addresses, account IDs and in-game locations. The script copies only the
+> two totals.
+
+If you raised `OnlineLogSeconds` in your Core3 config, raise the `10`
+(minutes) to at least twice that. If your version of Core3 doesn't write
+`who.json`, use the port.
+
+### Everyone else (SWG Source, Holocore, custom)
+
+Publish a small JSON file over https that your server or a cron job keeps
+current:
+
+```json
+{ "online": 440, "accounts": 186, "characters": 440 }
+```
+
+Put `accounts` and `characters` at the top level. The SWG Unified
+Launchpad shows the same accounts and characters on your server card. Keep
+sending `online` too: launcher v1.0.0 reads only that.
+
+If you only send `online`, we can't tell which one it is, so it's marked as
+unstated. In that case `peak` is optional and shown beside it. XML with a
+`<connected>` or `<online>` element also works.
 
 Rules: https only (or a host:port for SWGEmu), a public address, and an
 answer within 10 seconds.
@@ -43,7 +81,7 @@ answer within 10 seconds.
    **Holocore**, or **Other**; it's shown in its own column.
 
 Within 15 minutes we test your status address and send you a Reddit message:
-either your current count, or what went wrong. Fix the problem and we
+either your current count (accounts, if you report them), or what went wrong. Fix the problem and we
 message you again as soon as it works; no need to resubmit.
 
 A moderator then approves it and your server appears in the sidebar on the
@@ -57,8 +95,14 @@ remove it, message the r/swg moderators.
 
 ## What gets shown
 
-Server name (linked to your website), server type, current players, and peak. Numbers are
-labeled as self-reported. Servers in the Unified Launchpad registry without
+Server name (linked to your website), server type, accounts online and
+characters online. Servers that don't report accounts show characters and
+peak in their own table. If your status address stops answering, your server
+moves to "No response" until it's back.
+
+We never estimate accounts from characters. Numbers are labeled as
+self-reported, and accounts aren't the same as people: one person can have
+more than one. Servers in the Unified Launchpad registry without
 a status address are listed as "Not reporting".
 
 ## Get listed in the launcher too (optional)
@@ -84,5 +128,5 @@ After a moderator approves your submission, a pull request with your launcher
 entry is opened on GitHub for review; you get a Reddit message when it's
 waiting, and again when you're live in the launcher. If your server is
 already in the launcher, what you fill in updates its existing entry the same
-way, including your status address, so the player count in the launcher
-matches the sidebar.
+way, including your status address, so the launcher and the
+sidebar read the same source.
